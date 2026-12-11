@@ -1,79 +1,100 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
-<title>KaAral Box MVP</title>
+<title>KaAral Box</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE work: a school learning management system used daily by Grade 6 learners and their teacher
-   IDEA an official school LMS: fixed app shell, subject sidebar, exercise workspace, AI reviewer panel, privacy notice like a school form
-   PICTURE the exercise workspace itself, with topic list and the AI reviewer conversation fixed beside it
+   IDEA an official offline school LMS on a classroom box: sign-in, lessons, practice, quizzes, assignments, teacher tools, device status
+   PICTURE each screen's working surface (practice workspace, dashboards) is the picture
    COLOUR white panels on #eef1f5, navy #12355b app bar, school gold #f2b705 accent, green/red for results
    TYPE Public Sans throughout, 600-700 for headings
-   LAYOUT laptop: app bar + three fixed columns (topics | exercise | reviewer), each scrolls inside itself; phone: topic strip, exercise, reviewer stacked */
+   LAYOUT laptop: app bar + nav rail + main (+ reviewer column for learners), each scrolls inside itself; phone: stacked, nav as a strip */
 :root{color-scheme:light dark;
 --bg:light-dark(#eef1f5,#0f141b);--panel:light-dark(#ffffff,#18202a);--line:light-dark(#d8dee7,#2a3542);--ink:light-dark(#16202b,#e6ebf1);--soft:light-dark(#5a6878,#9aa8b8);
 --navy:#12355b;--navy2:#0d2846;--gold:#f2b705;--goldink:#2b2000;--accent:light-dark(#1d5fa8,#7fb3ee);--accentbg:light-dark(#e8f0fa,#1c2c40);
---green:light-dark(#1f7a45,#6fcf97);--greenbg:light-dark(#e7f4ec,#16301f);--red:light-dark(#b3261e,#ff8a80);--redbg:light-dark(#fbeaea,#3a1d1b);--hint:light-dark(#fff8e1,#2c2614)}
+--green:light-dark(#1f7a45,#6fcf97);--greenbg:light-dark(#e7f4ec,#16301f);--red:light-dark(#b3261e,#ff8a80);--redbg:light-dark(#fbeaea,#3a1d1b);--amber:light-dark(#8a5a00,#f2c46d);--amberbg:light-dark(#fff4d6,#2f2610)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Public Sans",system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden}
-button,input,select{font:inherit;color:inherit}
+button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+h1{font-size:26px;line-height:1.2;margin:0 0 4px;letter-spacing:-.01em}
+h2{font-size:18px;margin:0 0 12px}
 .appbar{flex:0 0 auto;background:var(--navy);color:#fff;display:flex;align-items:center;gap:14px;padding:10px max(20px,env(safe-area-inset-right,0px)) 10px max(20px,env(safe-area-inset-left,0px));margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(10px + env(safe-area-inset-top,0px));border-bottom:4px solid var(--gold)}
 .logo{width:34px;height:34px;flex:0 0 34px}
-.brand b{display:block;font-size:17px;letter-spacing:.2px}
+.brand b{display:block;font-size:17px}
 .brand span{font-size:12px;opacity:.8}
 .spacer{flex:1}
 .net{font-size:12px;display:flex;align-items:center;gap:6px;opacity:.9;white-space:nowrap}
 .net i{width:8px;height:8px;border-radius:50%;background:#4ade80;display:inline-block}
-.privbtn{border:1px solid rgba(255,255,255,.35);background:none;color:#fff;border-radius:8px;padding:6px 12px;font-size:13px;font-weight:600;display:flex;gap:6px;align-items:center;white-space:nowrap}
-.privbtn svg{width:14px;height:14px}
-.seg{display:flex;background:var(--navy2);border-radius:8px;padding:3px}
-.seg button{border:0;background:none;color:#cfdbea;padding:6px 14px;border-radius:6px;font-weight:600;font-size:14px}
-.seg button[aria-pressed=true]{background:#fff;color:var(--navy)}
-.shell{flex:1 1 auto;display:grid;grid-template-columns:250px minmax(0,1fr) 380px;min-height:0}
-.shell.t{grid-template-columns:250px minmax(0,1fr)}
-.side{background:var(--panel);border-right:1px solid var(--line);overflow:auto;padding:18px 12px;display:flex;flex-direction:column}
-.side h2{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--soft);margin:0 8px 8px;font-weight:700}
-.subject{margin:0 8px 16px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;font-size:13px}
-.subject b{display:block;font-size:14px}
-.topics{list-style:none;margin:0;padding:0;display:grid;gap:2px}
-.topics button{width:100%;text-align:left;border:0;background:none;border-radius:8px;padding:9px 10px;display:grid;grid-template-columns:1fr auto;gap:2px 8px;align-items:center}
-.topics button:hover{background:var(--accentbg)}
-.topics button[aria-current=true]{background:var(--accentbg);box-shadow:inset 3px 0 0 var(--accent)}
-.topics .nm{font-weight:600;font-size:14px}
-.topics .ct{font-size:12px;color:var(--soft);font-variant-numeric:tabular-nums}
-.topics .pb{grid-column:1/-1;height:4px;background:var(--line);border-radius:2px;overflow:hidden}
-.topics .pb s{display:block;height:100%;background:var(--green)}
-.sidefoot{margin:auto 8px 0;padding-top:16px;font-size:12px;color:var(--soft)}
-.sidefoot button{border:0;background:none;padding:0;color:var(--accent);text-decoration:underline;font-size:12px}
-.main{overflow:auto;padding:22px 26px 32px}
+.hbtn{border:1px solid rgba(255,255,255,.35);background:none;color:#fff;border-radius:8px;padding:6px 12px;font-size:13px;font-weight:600;white-space:nowrap}
+.who{font-size:13px;display:flex;align-items:center;gap:8px;white-space:nowrap}
+.who b{background:var(--gold);color:var(--goldink);border-radius:999px;padding:2px 10px;font-size:12px}
+.shell{flex:1 1 auto;display:grid;grid-template-columns:220px minmax(0,1fr) 370px;min-height:0}
+.shell.nochat{grid-template-columns:220px minmax(0,1fr)}
+.nav{background:var(--panel);border-right:1px solid var(--line);overflow:auto;padding:16px 10px;display:flex;flex-direction:column;gap:2px}
+.nav .lbl{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--soft);font-weight:700;margin:12px 10px 6px}
+.nav button{border:0;background:none;text-align:left;border-radius:8px;padding:9px 12px;font-weight:600;font-size:14px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.nav button:hover{background:var(--accentbg)}
+.nav button[aria-current=true]{background:var(--accentbg);box-shadow:inset 3px 0 0 var(--accent);color:var(--accent)}
+.count{font-size:11px;background:var(--red);color:#fff;border-radius:999px;padding:1px 7px}
+.navfoot{margin-top:auto;padding:12px 10px 0;font-size:12px;color:var(--soft)}
+.navfoot button{padding:0;font-size:12px;color:var(--accent);text-decoration:underline;font-weight:500;display:inline}
+.main{overflow:auto;padding:22px 26px 40px}
 .crumb{font-size:13px;color:var(--soft);margin:0 0 4px}
-h1{font-size:26px;line-height:1.2;margin:0 0 4px;letter-spacing:-.01em}
+.crumb button{border:0;background:none;padding:0;color:var(--accent);font-size:13px}
 .lead{color:var(--soft);margin:0 0 18px;font-size:14px}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:20px 22px}
-.card+.card{margin-top:16px}
-.card h3{margin:0 0 12px;font-size:15px}
-.itemnav{display:flex;align-items:center;gap:8px;margin-bottom:16px;flex-wrap:wrap}
-.itemnav .dots{display:flex;gap:6px}
-.dot{width:34px;height:34px;border-radius:8px;border:1px solid var(--line);background:var(--panel);font-weight:600;font-size:14px}
-.dot[aria-current=true]{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent) inset}
-.dot.ok{background:var(--greenbg);border-color:var(--green);color:var(--green)}
-.dot.no{background:var(--redbg);border-color:var(--red);color:var(--red)}
-.tag{font-size:12px;font-weight:600;color:var(--accent);background:var(--accentbg);border-radius:999px;padding:3px 10px;white-space:nowrap}
-.q{font-size:22px;line-height:1.4;font-weight:600;margin:0 0 18px;min-height:2.8em}
-.answer{display:flex;gap:10px;flex-wrap:wrap}
-.answer input{flex:1 1 12em;border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:var(--panel);font-size:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px 20px}
+.stack>*+*{margin-top:16px}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.kpi b{display:block;font-size:28px;line-height:1.1;font-variant-numeric:tabular-nums}
+.kpi span{font-size:12px;color:var(--soft)}
 .btn{border:1px solid transparent;border-radius:8px;padding:10px 18px;font-weight:600;font-size:14px;background:var(--navy);color:#fff;min-height:42px}
 .btn.gold{background:var(--gold);color:var(--goldink)}
 .btn.line{background:var(--panel);border-color:var(--line);color:var(--ink)}
 .btn.sm{min-height:34px;padding:6px 12px;font-size:13px}
+.btn.danger{background:var(--panel);border-color:var(--red);color:var(--red)}
 .btn:disabled{opacity:.45;cursor:default}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.tag{font-size:12px;font-weight:600;color:var(--accent);background:var(--accentbg);border-radius:999px;padding:3px 10px;white-space:nowrap;display:inline-block}
+.tag.ok{color:var(--green);background:var(--greenbg)}.tag.no{color:var(--red);background:var(--redbg)}.tag.warn{color:var(--amber);background:var(--amberbg)}
+.note{font-size:12px;color:var(--soft);margin:10px 0 0}
+.muted{color:var(--soft)}
+input[type=text],input[type=password],input[type=date],input[type=number],select,textarea{border:1px solid var(--line);border-radius:8px;padding:9px 12px;background:var(--panel);font-size:15px}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--soft);font-weight:700}
+td.n{font-variant-numeric:tabular-nums}
+tr.click{cursor:pointer}tr.click:hover td{background:var(--accentbg)}
+th button{border:0;background:none;padding:0;font:inherit;color:inherit;text-transform:inherit;letter-spacing:inherit}
+.bar{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) 3.2em;gap:10px;align-items:center;margin:8px 0;font-size:14px}
+.track{height:12px;background:var(--bg);border-radius:6px;overflow:hidden}
+.fill{height:100%;border-radius:6px}
+.bar em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.toast{min-height:20px;font-size:13px;color:var(--green);font-weight:600;margin-top:8px}
+/* topic tiles */
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+.tile{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:8px;text-align:left}
+.tile h3{margin:0;font-size:16px}
+.tile .pb{height:6px;background:var(--bg);border-radius:3px;overflow:hidden}
+.tile .pb s{display:block;height:100%;background:var(--green)}
+.lvl{font-size:12px;font-weight:700}
+/* practice */
+.q{font-size:22px;line-height:1.4;font-weight:600;margin:0 0 18px;min-height:2.8em}
+.answer{display:flex;gap:10px;flex-wrap:wrap}
+.answer input{flex:1 1 12em;font-size:16px}
 .fb{height:44px;margin-top:12px;border-radius:8px;display:flex;align-items:center;padding:0 12px;font-weight:600;font-size:14px;visibility:hidden}
 .fb.ok{visibility:visible;background:var(--greenbg);color:var(--green)}
 .fb.no{visibility:visible;background:var(--redbg);color:var(--red)}
+.fb.warn{visibility:visible;background:var(--amberbg);color:var(--amber)}
 .htabs{display:flex;gap:4px;border-bottom:1px solid var(--line);overflow-x:auto}
 .htabs button{border:0;background:none;padding:9px 14px;font-weight:600;font-size:13px;color:var(--soft);border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap}
 .htabs button[aria-selected=true]{color:var(--accent);border-bottom-color:var(--accent)}
@@ -82,8 +103,18 @@ h1{font-size:26px;line-height:1.2;margin:0 0 4px;letter-spacing:-.01em}
 .hbody.locked{color:var(--soft)}
 .hbody.sol{color:var(--green);font-weight:600}
 .foot{display:flex;justify-content:space-between;gap:10px;margin-top:16px;flex-wrap:wrap}
-
-/* AI reviewer */
+.streak{display:flex;gap:6px}
+.streak i{width:12px;height:12px;border-radius:3px;background:var(--line);display:inline-block}
+.streak i.on{background:var(--green)}
+.lesson ol{margin:0;padding-left:20px}.lesson li{margin:6px 0}
+.example{background:var(--amberbg);border-radius:8px;padding:12px 14px;font-size:14px;white-space:pre-line}
+.badges{display:flex;gap:10px;flex-wrap:wrap}
+.badge{border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:flex;gap:10px;align-items:center;font-size:13px;background:var(--panel)}
+.badge svg{width:28px;height:28px;flex:0 0 28px}
+.badge.off{opacity:.45}
+.quizbar{height:8px;background:var(--bg);border-radius:4px;overflow:hidden;margin:10px 0 18px}
+.quizbar s{display:block;height:100%;background:var(--accent)}
+/* reviewer */
 .chatcol{background:var(--panel);border-left:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
 .chathead{padding:14px 18px 12px;border-bottom:1px solid var(--line);display:flex;gap:12px;align-items:center}
 .avatar{width:36px;height:36px;border-radius:10px;background:var(--navy);display:grid;place-items:center;flex:0 0 36px}
@@ -92,18 +123,17 @@ h1{font-size:26px;line-height:1.2;margin:0 0 4px;letter-spacing:-.01em}
 .chathead .st{font-size:12px;color:var(--soft);display:flex;align-items:center;gap:6px}
 .chathead .st i{width:7px;height:7px;border-radius:50%;background:var(--green);display:inline-block}
 .demo{padding:10px 18px;border-bottom:1px solid var(--line);display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;background:var(--bg)}
-.demo select{border:1px solid var(--line);border-radius:8px;padding:7px 10px;background:var(--panel);font-size:13px}
+.demo select{font-size:13px;padding:7px 10px}
 .demo label{grid-column:1/-1;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--soft)}
 .chatlist{flex:1 1 auto;overflow-y:auto;padding:16px 18px;display:flex;flex-direction:column;gap:12px;min-height:0}
-.row{display:flex;gap:8px;align-items:flex-end}
-.row.me{justify-content:flex-end}
+.crow{display:flex;gap:8px;align-items:flex-end}
+.crow.me{justify-content:flex-end}
 .mini{width:26px;height:26px;border-radius:8px;background:var(--navy);display:grid;place-items:center;flex:0 0 26px}
 .mini svg{width:14px;height:14px}
 .msg{max-width:86%;padding:9px 12px;border-radius:12px;font-size:14px;line-height:1.5;white-space:pre-line}
 .me .msg{background:var(--navy);color:#fff;border-bottom-right-radius:4px}
 .ai .msg{background:var(--bg);border:1px solid var(--line);border-bottom-left-radius:4px}
 .msg small{display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap;margin-top:7px;padding-top:6px;border-top:1px solid var(--line);font-size:11px;color:var(--soft);white-space:normal}
-.src{display:inline-flex;align-items:center;gap:4px}
 .flag{border:0;background:none;padding:0;font-size:11px;color:var(--accent);text-decoration:underline}
 .flag:disabled{color:var(--soft);text-decoration:none}
 .typing{display:inline-flex;gap:4px;padding:4px 2px}
@@ -114,38 +144,28 @@ h1{font-size:26px;line-height:1.2;margin:0 0 4px;letter-spacing:-.01em}
 .sysnote{align-self:center;font-size:11px;color:var(--soft);background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:3px 10px;text-align:center}
 .chips{display:flex;gap:6px;overflow-x:auto;padding:10px 18px 0;border-top:1px solid var(--line);flex:0 0 auto}
 .chips button{flex:0 0 auto;border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:5px 11px;font-size:12px;white-space:nowrap}
+.chips button.ctx{border-color:var(--gold);background:var(--amberbg)}
 .chips button:disabled{opacity:.45}
 .ask{display:flex;gap:8px;padding:10px 18px 6px;flex:0 0 auto}
-.ask input{flex:1;border:1px solid var(--line);border-radius:8px;padding:9px 12px;background:var(--panel)}
+.ask input{flex:1}
 .privline{padding:0 18px 12px;font-size:11px;color:var(--soft);flex:0 0 auto}
 .privline button{border:0;background:none;padding:0;font-size:11px;color:var(--accent);text-decoration:underline}
-
-/* teacher */
-.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}
-.kpi{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
-.kpi b{display:block;font-size:28px;line-height:1.1;font-variant-numeric:tabular-nums}
-.kpi span{font-size:12px;color:var(--soft)}
-.two{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:16px;margin-bottom:16px}
-.two .card+.card{margin-top:0}
-.bar{display:grid;grid-template-columns:minmax(0,10em) minmax(0,1fr) 3em;gap:10px;align-items:center;margin:8px 0;font-size:14px}
-.track{height:12px;background:var(--bg);border-radius:6px;overflow:hidden}
-.fill{height:100%;border-radius:6px}
-.bar em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
-.scroll{overflow-x:auto}
-table{border-collapse:collapse;width:100%;font-size:14px}
-th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
-th{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--soft);font-weight:700}
-td.n{font-variant-numeric:tabular-nums}
-.flags{max-height:220px;overflow:auto;font-size:13px}
-.flags p{margin:0 0 10px;padding-bottom:10px;border-bottom:1px solid var(--line)}
-.note{font-size:12px;color:var(--soft);margin:10px 0 0}
-.dp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:4px 0 14px}
-.dp div{border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:13px}
-.dp b{display:block;font-size:12px;color:var(--soft);text-transform:uppercase;letter-spacing:.05em;margin-bottom:2px}
-.actions{display:flex;gap:8px;flex-wrap:wrap}
-.toast{min-height:20px;font-size:13px;color:var(--green);font-weight:600;margin-top:8px}
-
-/* privacy notice */
+.paused{flex:1;display:grid;place-items:center;padding:24px;text-align:center;color:var(--soft);font-size:14px}
+/* sign-in */
+.signin{flex:1;overflow:auto;display:grid;place-items:center;padding:24px 16px}
+.signbox{width:min(760px,100%)}
+.roles{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:18px 0}
+.role{background:var(--panel);border:2px solid var(--line);border-radius:12px;padding:18px;text-align:left;display:flex;flex-direction:column;gap:6px}
+.role[aria-pressed=true]{border-color:var(--accent);box-shadow:0 0 0 3px var(--accentbg)}
+.role b{font-size:17px}
+.err{color:var(--red);font-size:13px;min-height:20px;margin-top:6px}
+/* box status */
+.meter{height:10px;background:var(--bg);border-radius:5px;overflow:hidden;margin-top:6px}
+.meter s{display:block;height:100%;background:var(--accent)}
+.stat{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+.stat:last-child{border-bottom:0}
+textarea.csv{width:100%;height:140px;font:12px/1.4 ui-monospace,monospace}
+/* privacy */
 .overlay{position:fixed;inset:0;background:rgba(10,20,35,.55);display:grid;place-items:center;padding:16px;z-index:10}
 .sheet{background:var(--panel);color:var(--ink);border-radius:12px;width:min(680px,100%);max-height:min(88vh,860px);display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(0,0,0,.35);overflow:hidden}
 .sheet header{background:var(--navy);color:#fff;padding:16px 22px;border-bottom:4px solid var(--gold)}
@@ -155,133 +175,86 @@ td.n{font-variant-numeric:tabular-nums}
 .sheet .body p{margin:0 0 12px}
 .sheet h4{margin:16px 0 6px;font-size:14px}
 .sheet ul{margin:0 0 6px;padding-left:20px}
-.sheet li{margin:3px 0}
-.collect{width:100%;border-collapse:collapse;font-size:13px;margin:6px 0 4px}
 .collect th,.collect td{white-space:normal;padding:7px 8px;vertical-align:top}
 .sheet footer{border-top:1px solid var(--line);padding:14px 22px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
 .sheet footer label{flex:1 1 16em;display:flex;gap:8px;align-items:flex-start;font-size:13px}
 .sheet footer input{margin-top:3px;width:16px;height:16px}
-
-.mobtopics{display:none}
-@media(max-width:1100px){.shell{grid-template-columns:220px minmax(0,1fr) 340px}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.dp{grid-template-columns:minmax(0,1fr)}}
+.mobnav{display:none}
+@media(max-width:1180px){.shell{grid-template-columns:200px minmax(0,1fr) 330px}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.grid3{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
 @media(max-width:900px){
  body{overflow:auto;height:auto;display:block}
- .shell,.shell.t{display:block}
- .side{display:none}
- .mobtopics{display:flex;gap:6px;overflow-x:auto;padding:12px 16px;background:var(--panel);border-bottom:1px solid var(--line)}
- .mobtopics button{flex:0 0 auto;border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600}
- .mobtopics button[aria-current=true]{background:var(--navy);color:#fff;border-color:var(--navy)}
+ .shell,.shell.nochat{display:block}
+ .nav{display:none}
+ .mobnav{display:flex;gap:6px;overflow-x:auto;padding:10px 16px;background:var(--panel);border-bottom:1px solid var(--line)}
+ .mobnav button{flex:0 0 auto;border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600}
+ .mobnav button[aria-current=true]{background:var(--navy);color:#fff;border-color:var(--navy)}
  .main{padding:18px 16px 24px;overflow:visible}
  .chatcol{height:600px;border-left:0;border-top:1px solid var(--line)}
- .two{grid-template-columns:minmax(0,1fr)}
+ .grid2,.grid3{grid-template-columns:minmax(0,1fr)}
  .net{display:none}
+ .signin{overflow:visible}
 }
-@media(max-width:560px){.brand span{display:none}.privbtn span{display:none}.q{font-size:19px}.kpi b{font-size:24px}.appbar{gap:10px}.seg button{padding:6px 10px}}
+@media(max-width:560px){.brand span{display:none}.who span{display:none}.q{font-size:19px}.kpi b{font-size:24px}.roles{grid-template-columns:1fr}.appbar{gap:10px}}
 </style>
 
 <header class="appbar">
   <svg class="logo" viewBox="0 0 34 34" aria-hidden="true"><rect x="2" y="6" width="30" height="22" rx="4" fill="#f2b705"/><path d="M9 14h16M9 19h10" stroke="#12355b" stroke-width="2.4" stroke-linecap="round"/><circle cx="25" cy="21" r="2.2" fill="#12355b"/></svg>
-  <div class="brand"><b>KaAral Box</b><span>Offline Learning Reviewer · Grade 6</span></div>
+  <div class="brand"><b>KaAral Box</b><span>Offline Learning Reviewer · Mathematics 6</span></div>
   <div class="spacer"></div>
-  <div class="net"><i></i>Connected to classroom box · no internet needed</div>
-  <button class="privbtn" id="priv-open" type="button" aria-label="Data privacy notice"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M8 1.5 2.5 3.5v4c0 3.4 2.4 6 5.5 7 3.1-1 5.5-3.6 5.5-7v-4L8 1.5Z"/><path d="m5.6 8 1.7 1.7 3.2-3.4"/></svg><span>Privacy</span></button>
-  <div class="seg" role="group" aria-label="View">
-    <button id="tab-learner" aria-pressed="true">Learner</button>
-    <button id="tab-teacher" aria-pressed="false">Teacher</button>
-  </div>
+  <div class="net"><i></i><span id="netline">Classroom box online · no internet needed</span></div>
+  <button class="hbtn" id="priv-open" type="button">Privacy</button>
+  <div class="who" id="who" hidden><span id="who-label"></span><b id="who-code"></b></div>
+  <button class="hbtn" id="signout" type="button" hidden>Sign out</button>
 </header>
 
-<nav class="mobtopics" id="mobtopics" aria-label="Topics"></nav>
+<div class="signin" id="signin">
+  <div class="signbox">
+    <h1>Welcome to KaAral Box</h1>
+    <p class="lead">Connected to the classroom box over local Wi-Fi. Choose how you are signing in.</p>
+    <div class="roles">
+      <button class="role" type="button" id="role-learner" aria-pressed="true"><b>Learner</b><span class="muted">Practice, take quizzes and ask the AI reviewer</span></button>
+      <button class="role" type="button" id="role-teacher" aria-pressed="false"><b>Teacher</b><span class="muted">Class results, assignments, content and the box</span></button>
+    </div>
+    <form class="card" id="signform">
+      <div id="sf-learner">
+        <label class="f" for="code">Learner code<input type="text" id="code" autocomplete="off" placeholder="for example, G6-A-07"></label>
+        <p class="note">Codes are on the card your teacher gave you. Demo codes: G6-A-01 to G6-A-12.</p>
+      </div>
+      <div id="sf-teacher" hidden>
+        <label class="f" for="pin">Teacher PIN<input type="password" id="pin" autocomplete="off" inputmode="numeric" placeholder="4-digit PIN"></label>
+        <p class="note">Demo PIN: 2468</p>
+      </div>
+      <div class="err" id="signerr" aria-live="polite"></div>
+      <button class="btn" type="submit" style="margin-top:6px">Sign in</button>
+    </form>
+  </div>
+</div>
 
-<div class="shell" id="shell">
-  <aside class="side" aria-label="Topics">
-    <div class="subject"><b>Mathematics 6</b>Quarter review · <span id="sub-total"></span></div>
-    <h2 id="side-h">Topics</h2>
-    <ul class="topics" id="topics"></ul>
-    <div class="sidefoot">Your data stays on this classroom box. <button type="button" id="priv-open2">Read the privacy notice</button></div>
-  </aside>
-
-  <main class="main">
-    <section id="learner">
-      <p class="crumb">Mathematics 6 › <span id="crumb-topic"></span></p>
-      <h1 id="topic-title"></h1>
-      <p class="lead">Learner code <b>G6-A-07</b> · Answer first. Open hints one at a time if you get stuck.</p>
-      <div class="card">
-        <div class="itemnav">
-          <div class="dots" id="dots"></div>
-          <div class="spacer"></div>
-          <span class="tag" id="item-tag"></span>
-        </div>
-        <p class="q" id="question"></p>
-        <form class="answer" id="answer-form">
-          <input id="answer" autocomplete="off" placeholder="Type your answer" aria-label="Your answer">
-          <button class="btn" type="submit" id="check-btn">Check answer</button>
-        </form>
-        <div class="fb" id="feedback" aria-live="polite">.</div>
-      </div>
-      <div class="card">
-        <h3>Hints</h3>
-        <div class="htabs" role="tablist" id="htabs"></div>
-        <div class="hbody locked" id="hbody" role="tabpanel"></div>
-        <div class="foot">
-          <button class="btn gold" type="button" id="hint-btn">Open next hint</button>
-          <div style="display:flex;gap:8px">
-            <button class="btn line" type="button" id="prev-btn">Previous</button>
-            <button class="btn" type="button" id="next-btn">Next item</button>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section id="teacher" hidden>
-      <p class="crumb">Teacher view › Section Sampaguita</p>
-      <h1 id="t-title"></h1>
-      <p class="lead" id="t-lead"></p>
-      <div class="kpis" id="kpis"></div>
-      <div class="two">
-        <div class="card"><h3>Mastery by topic</h3><div id="bars"></div><p class="note">Share of attempts answered correctly. Topics below 60% are shown in red.</p></div>
-        <div class="card"><h3>Replies flagged for review</h3><div class="flags" id="flags"></div></div>
-      </div>
-      <div class="card">
-        <h3 id="tbl-h">Learners</h3>
-        <div class="scroll"><table><thead><tr><th>Code</th><th>Score</th><th>Hints used</th><th>Needs help with</th></tr></thead><tbody id="rows"></tbody></table></div>
-        <p class="note">Learners are listed by code, not name. Sample class data; your practice on the Learner view is added as G6-A-07. Scores come from teacher-approved answer keys; the reviewer never grades.</p>
-      </div>
-      <div class="card">
-        <h3>Data and privacy</h3>
-        <div class="dp">
-          <div><b>Stored on</b>This classroom box only</div>
-          <div><b>Identified by</b>Learner codes, no names</div>
-          <div><b>Kept until</b>End of the school year</div>
-        </div>
-        <div class="actions">
-          <button class="btn line sm" type="button" id="export">Prepare anonymized report</button>
-          <button class="btn line sm" type="button" id="reset">Delete all practice data</button>
-          <button class="btn line sm" type="button" id="priv-open3">View privacy notice</button>
-        </div>
-        <div class="toast" id="toast" aria-live="polite"></div>
-      </div>
-    </section>
-  </main>
-
+<nav class="mobnav" id="mobnav" aria-label="Sections" hidden></nav>
+<div class="shell" id="shell" hidden>
+  <aside class="nav" id="nav" aria-label="Sections"></aside>
+  <main class="main" id="main"></main>
   <aside class="chatcol" id="chatcol" aria-label="AI reviewer">
     <div class="chathead">
-      <div class="avatar"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><rect x="3" y="5" width="14" height="11" rx="3" fill="#f2b705"/><circle cx="7.5" cy="10.5" r="1.4" fill="#12355b"/><circle cx="12.5" cy="10.5" r="1.4" fill="#12355b"/><path d="M10 2.5V5" stroke="#f2b705" stroke-width="1.6" stroke-linecap="round"/></svg></div>
+      <div class="avatar"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="5" width="14" height="11" rx="3" fill="#f2b705"/><circle cx="7.5" cy="10.5" r="1.4" fill="#12355b"/><circle cx="12.5" cy="10.5" r="1.4" fill="#12355b"/><path d="M10 2.5V5" stroke="#f2b705" stroke-width="1.6" stroke-linecap="round"/></svg></div>
       <div><b>KaAral AI Reviewer</b><span class="st"><i></i>Running offline on the classroom box</span></div>
     </div>
-    <div class="demo">
-      <label for="script">Demo conversations</label>
-      <select id="script" aria-label="Choose a demo conversation"></select>
-      <button class="btn sm" type="button" id="play">Play</button>
-      <button class="btn line sm" type="button" id="clear">Clear</button>
+    <div id="chatlive" style="display:flex;flex-direction:column;flex:1;min-height:0">
+      <div class="demo">
+        <label for="script">Demo conversations</label>
+        <select id="script" aria-label="Choose a demo conversation"></select>
+        <button class="btn sm" type="button" id="play">Play</button>
+        <button class="btn line sm" type="button" id="clear">Clear</button>
+      </div>
+      <div class="chatlist" id="chat" aria-live="polite"></div>
+      <div class="chips" id="chips"></div>
+      <form class="ask" id="ask-form">
+        <input type="text" id="ask" autocomplete="off" placeholder="Ask about a Grade 6 Math lesson" aria-label="Ask the AI reviewer">
+        <button class="btn" type="submit" id="send">Send</button>
+      </form>
+      <div class="privline">Chats stay on this box and are seen only by your teacher. <button type="button" class="privlink">Privacy notice</button></div>
     </div>
-    <div class="chatlist" id="chat" aria-live="polite"></div>
-    <div class="chips" id="chips"></div>
-    <form class="ask" id="ask-form">
-      <input id="ask" autocomplete="off" placeholder="Ask about a Grade 6 Math lesson" aria-label="Ask the AI reviewer">
-      <button class="btn" type="submit" id="send">Send</button>
-    </form>
-    <div class="privline">Chats stay on this box and are seen only by your teacher. <button type="button" id="priv-open4">Privacy notice</button></div>
+    <div class="paused" id="chatpaused" hidden>The reviewer is paused during quizzes. It will be back when you finish.</div>
   </aside>
 </div>
 
@@ -295,26 +268,23 @@ td.n{font-variant-numeric:tabular-nums}
         <thead><tr><th>Information</th><th>Why it is needed</th></tr></thead>
         <tbody>
           <tr><td>Learner code (for example, G6-A-07)</td><td>To save your progress without using your name</td></tr>
-          <tr><td>Your answers and the hints you opened</td><td>To show your progress and help your teacher see which topics need more review</td></tr>
-          <tr><td>Questions you type to the AI reviewer and its replies</td><td>So your teacher can check that the reviewer's answers are correct and safe</td></tr>
+          <tr><td>Your answers, quiz scores and the hints you opened</td><td>To show your progress and help your teacher see which topics need more review</td></tr>
+          <tr><td>Questions you type to the AI reviewer and its replies</td><td>So your teacher can check that the reviewer’s answers are correct and safe</td></tr>
         </tbody>
       </table></div>
       <h4>What we do not collect</h4>
-      <ul>
-        <li>Your name, address, phone number, photos, voice or location</li>
-        <li>Any information from your phone or school device other than what you type here</li>
-      </ul>
+      <ul><li>Your name, address, phone number, photos, voice or location</li><li>Any information from your phone or school device other than what you type here</li></ul>
       <h4>Where it is kept and who can see it</h4>
       <ul>
         <li>Everything is stored only on the KaAral Box in your classroom. Nothing is sent to the internet.</li>
         <li>Only your class adviser can see results, and only by learner code. The list that matches codes to names stays with the teacher, on paper, not on the box.</li>
-        <li>The AI reviewer never gives grades. Grades come only from your teacher.</li>
+        <li>The AI reviewer never gives grades. Quiz scores come from teacher-approved answer keys, and grades come only from your teacher.</li>
         <li>Reports shared with the school or division contain class totals only, never individual learners.</li>
       </ul>
       <h4>How long it is kept</h4>
       <p>Practice data are deleted at the end of the school year, or earlier if you or your parent or guardian ask.</p>
       <h4>Your rights</h4>
-      <p>Under the Data Privacy Act of 2012, you and your parent or guardian may ask to see your data, correct it, or have it deleted, and may object to its use. Ask your class adviser or the school's Data Protection Officer. You may also contact the National Privacy Commission.</p>
+      <p>Under the Data Privacy Act of 2012, you and your parent or guardian may ask to see your data, correct it, or have it deleted, and may object to its use. Ask your class adviser or the school’s Data Protection Officer. You may also contact the National Privacy Commission.</p>
     </div>
     <footer>
       <label><input type="checkbox" id="priv-ack"> I have read this notice. My parent or guardian has been informed through the school.</label>
@@ -325,264 +295,499 @@ td.n{font-variant-numeric:tabular-nums}
 
 <script>
 {
-const T=[
- {id:"fr",name:"Fractions",k:["fraction","denominator","numerator","lcd","common","/"],
-  lesson:"To add or subtract fractions with unlike denominators, rewrite them using the least common denominator, then work with the numerators. To multiply, multiply numerators and denominators, then simplify.",
-  items:[
-  {q:"What is 1/2 + 1/3?",a:["5/6"],h:["The denominators are different. Find a common denominator first.","The least common denominator of 2 and 3 is 6.","1/2 = 3/6 and 1/3 = 2/6. Add the numerators."],s:"3/6 + 2/6 = 5/6"},
-  {q:"What is 3/4 − 1/6?",a:["7/12"],h:["Find the least common denominator of 4 and 6.","The LCD is 12.","3/4 = 9/12 and 1/6 = 2/12. Subtract the numerators."],s:"9/12 − 2/12 = 7/12"},
-  {q:"What is 2/3 × 3/5? Give the answer in lowest terms.",a:["2/5"],h:["Multiply the numerators, then the denominators.","2 × 3 = 6 and 3 × 5 = 15, so you get 6/15.","Divide the numerator and denominator by their GCF, 3."],s:"6/15 = 2/5"}]},
- {id:"de",name:"Decimals",k:["decimal","point","divide","multiply","0."],
-  lesson:"To multiply decimals, multiply as whole numbers, then count the decimal places in both factors. To divide by a decimal, move the decimal point in both numbers until the divisor is a whole number.",
-  items:[
-  {q:"What is 2.5 × 0.4?",a:["1","1.0","1.00"],h:["Multiply as if there were no decimal points: 25 × 4.","25 × 4 = 100. Count the decimal places in both numbers.","There are 2 decimal places in all, so move the point 2 places left in 100."],s:"25 × 4 = 100 → 1.00 = 1"},
-  {q:"What is 4.8 ÷ 0.6?",a:["8"],h:["Make the divisor a whole number by moving its decimal point.","Move the point one place right in both: 48 ÷ 6.","How many 6s are in 48?"],s:"48 ÷ 6 = 8"},
-  {q:"What is 3.45 + 2.7?",a:["6.15"],h:["Line up the decimal points before adding.","Write 2.7 as 2.70 so both have two decimal places.","Add 3.45 + 2.70 column by column."],s:"3.45 + 2.70 = 6.15"}]},
- {id:"ra",name:"Ratio and Proportion",k:["ratio","proportion","girls","boys","lowest","simplest","gcf",":","cups"],
-  lesson:"A ratio compares two quantities. Write it in lowest terms by dividing both terms by their greatest common factor. In a proportion, the cross products are equal.",
-  items:[
-  {q:"A class has 12 girls and 18 boys. What is the ratio of girls to boys in lowest terms?",a:["2:3","2 : 3","2 to 3"],h:["Write the ratio girls : boys first.","12 : 18. Find the greatest common factor of 12 and 18.","The GCF is 6. Divide both terms by 6."],s:"12 : 18 = 2 : 3"},
-  {q:"Solve the proportion 3/4 = n/20. What is n?",a:["15","n=15","n = 15"],h:["What do you multiply 4 by to get 20?","4 × 5 = 20, so multiply the numerator by 5 too.","3 × 5 = ?"],s:"n = 3 × 5 = 15"},
-  {q:"2 cups of rice feed 5 people. How many cups are needed for 15 people?",a:["6","6 cups"],h:["Set up a proportion: 2/5 = c/15.","15 is 3 times 5.","Multiply 2 cups by 3."],s:"2 × 3 = 6 cups"}]},
- {id:"pe",name:"Percent",k:["percent","%","discount","sale","off"],
-  lesson:"Percent means per hundred. Change the percent to a fraction or decimal, then multiply. To find what percent one number is of another, divide the part by the whole and multiply by 100.",
-  items:[
-  {q:"What is 25% of 80?",a:["20"],h:["Percent means 'out of 100'. 25% = 25/100.","25/100 is the same as 1/4.","Find 1/4 of 80."],s:"80 ÷ 4 = 20"},
-  {q:"15 is what percent of 60?",a:["25","25%","25 %"],h:["Divide the part by the whole: 15 ÷ 60.","15 ÷ 60 = 0.25.","Multiply by 100 to change to percent."],s:"0.25 × 100 = 25%"},
-  {q:"A ₱400 bag is on sale at 20% off. What is the sale price in pesos?",a:["320","₱320","p320","php320","320 pesos"],h:["First find 20% of ₱400.","20% of 400 = 0.20 × 400 = 80.","Subtract the discount from the original price."],s:"₱400 − ₱80 = ₱320"}]},
- {id:"ge",name:"Geometry and Measurement",k:["area","triangle","base","height","circle","circumference","volume","prism","cm"],
-  lesson:"Area of a triangle = (base × height) ÷ 2. Circumference of a circle = π × diameter, using π ≈ 3.14. Volume of a rectangular prism = length × width × height.",
-  items:[
-  {q:"A triangle has base 10 cm and height 6 cm. What is its area in cm²?",a:["30","30 cm2","30 cm²","30cm²"],h:["Area of a triangle = (base × height) ÷ 2.","Base × height = 10 × 6.","10 × 6 = 60. Now divide by 2."],s:"(10 × 6) ÷ 2 = 30 cm²"},
-  {q:"A circle has a diameter of 10 cm. Using π = 3.14, what is its circumference in cm?",a:["31.4","31.4 cm"],h:["Circumference = π × diameter.","Multiply 3.14 × 10.","Multiplying by 10 moves the decimal point one place right."],s:"3.14 × 10 = 31.4 cm"},
-  {q:"A box is 4 cm long, 3 cm wide and 5 cm high. What is its volume in cm³?",a:["60","60 cm3","60 cm³"],h:["Volume of a rectangular prism = l × w × h.","Start with 4 × 3.","4 × 3 = 12. Now multiply by 5."],s:"4 × 3 × 5 = 60 cm³"}]},
- {id:"oo",name:"Order of Operations",k:["gemdas","pemdas","order","operation","first","parenthes"],
-  lesson:"Follow GEMDAS: grouping symbols, exponents, multiplication and division from left to right, then addition and subtraction from left to right.",
-  items:[
-  {q:"What is 8 + 4 × 3 − 2?",a:["18"],h:["Use GEMDAS: multiplication before addition and subtraction.","Do 4 × 3 first.","4 × 3 = 12, so the problem is 8 + 12 − 2. Work left to right."],s:"8 + 12 − 2 = 18"},
-  {q:"What is (6 + 4) × 2 − 5?",a:["15"],h:["Work inside the grouping symbols first.","6 + 4 = 10, so the problem is 10 × 2 − 5.","Multiply before you subtract."],s:"20 − 5 = 15"},
-  {q:"What is 20 ÷ 4 + 3 × 2?",a:["11"],h:["Do division and multiplication before addition.","20 ÷ 4 = 5 and 3 × 2 = 6.","Add the two results."],s:"5 + 6 = 11"}]}
-];
-
-/* Scripted demo conversations for presentations */
-const SCRIPTS=[
- {title:"Stuck on adding fractions",turns:[
-  ["me","How do I add 1/2 and 1/3? I got 2/5."],
-  ["ai","Good try! Adding the tops and the bottoms (1 + 1 and 2 + 3) is a common mix-up. We can only add fractions when they have the same denominator.\n\nWhat is the smallest number that both 2 and 3 divide into evenly?","Lesson: Fractions · Grade 6, Quarter 1"],
-  ["me","6?"],
-  ["ai","Yes, 6 is the least common denominator. Now rewrite each fraction with 6 as the denominator:\n1/2 = ?/6 and 1/3 = ?/6","Lesson: Fractions · Grade 6, Quarter 1"],
-  ["me","3/6 and 2/6"],
-  ["ai","Correct! Now that the denominators are the same, add only the numerators and keep the denominator. What do you get?","Lesson: Fractions · Grade 6, Quarter 1"],
-  ["me","5/6!"],
-  ["ai","That's right: 1/2 + 1/3 = 5/6. You found the answer yourself. Try item 2 in Fractions next; it uses the same steps with subtraction.","Lesson: Fractions · Grade 6, Quarter 1"]]},
- {title:"Learner asks for the answer",turns:[
-  ["me","Just give me the answer to 25% of 80 please"],
-  ["ai","I can't give the final answer, but I can help you get there quickly.\n\nPercent means \"out of 100\", so 25% = 25/100. Can you simplify 25/100 into a smaller fraction?","Reviewer rule: hints before answers"],
-  ["me","1/4"],
-  ["ai","Exactly. So 25% of 80 is the same as 1/4 of 80. What is 80 divided by 4?","Lesson: Percent · Grade 6, Quarter 2"],
-  ["me","20"],
-  ["ai","Correct, 25% of 80 = 20. Shortcut to remember: 25% is one fourth, 50% is one half, and 10% means divide by 10.","Lesson: Percent · Grade 6, Quarter 2"]]},
- {title:"Taglish hints (teacher setting on)",turns:[
-  ["me","Paano po mag-divide ng decimal? 4.8 ÷ 0.6"],
-  ["ai","Sige, step by step tayo.\n\nUna, gawin nating whole number ang divisor. Ilipat ang decimal point ng 0.6 isang place pakanan para maging 6. Gawin din ito sa 4.8.\n\nAno ang magiging bagong problem?","Lesson: Decimals · Taglish hints on"],
-  ["me","48 ÷ 6"],
-  ["ai","Tama! Ilang 6 ang kasya sa 48?","Lesson: Decimals · Taglish hints on"],
-  ["me","8 po"],
-  ["ai","Correct! 4.8 ÷ 0.6 = 8. Tandaan: kung ano ang ginawa mo sa divisor, gawin mo rin sa dividend.","Lesson: Decimals · Taglish hints on"]]},
- {title:"Off-topic question",turns:[
-  ["me","Who won the NBA finals?"],
-  ["ai","That isn't in the Grade 6 Mathematics lessons on this box, so I can't answer it. I can only help with lessons your teacher has approved.\n\nWant to try a sports math problem instead? A team made 12 of 18 shots. What is the ratio of shots made to shots taken, in lowest terms?","Outside the lessons · redirected"],
-  ["me","12:18 = 2:3"],
-  ["ai","Correct! You divided both terms by their GCF, 6. That's the same skill as item 1 in Ratio and Proportion.","Lesson: Ratio and Proportion · Grade 6, Quarter 2"]]},
- {title:"Word problem: rice for a party",turns:[
-  ["me","2 cups of rice feed 5 people. How many cups for 15 people? I don't know where to start"],
-  ["ai","Let's set it up as a proportion. Cups go with people, so:\n2 cups / 5 people = ? cups / 15 people\n\nHow many times bigger is 15 than 5?","Lesson: Ratio and Proportion · Grade 6, Quarter 2"],
-  ["me","3 times"],
-  ["ai","Right. If the number of people is 3 times bigger, the rice must also be 3 times bigger. So how many cups is that?","Lesson: Ratio and Proportion · Grade 6, Quarter 2"],
-  ["me","6 cups"],
-  ["ai","Correct, 6 cups of rice for 15 people. You can check it: 2/5 and 6/15 are equal because 2 × 15 = 30 and 5 × 6 = 30.","Lesson: Ratio and Proportion · Grade 6, Quarter 2"]]}
-];
-
-/* Premade single questions and answers for free typing */
-const BANK=[
- {k:["what is gemdas","gemdas","pemdas"],t:"GEMDAS tells you the order to solve a problem:\nG – Grouping symbols ( )\nE – Exponents\nMD – Multiplication and Division, left to right\nAS – Addition and Subtraction, left to right\n\nTry it: in 8 + 4 × 3, which operation do you do first?",src:"Lesson: Order of Operations · Grade 6, Quarter 3"},
- {k:["circumference"],t:"Circumference is the distance around a circle.\nC = π × d, where d is the diameter and π ≈ 3.14.\nIf you only know the radius, double it first to get the diameter.\n\nWhat is the diameter of the circle in your problem?",src:"Lesson: Geometry and Measurement · Grade 6, Quarter 3"},
- {all:1,k:["area","triangle"],t:"Area of a triangle = (base × height) ÷ 2.\nWe divide by 2 because a triangle is half of a rectangle with the same base and height.\n\nWhich numbers in your problem are the base and the height?",src:"Lesson: Geometry and Measurement · Grade 6, Quarter 3"},
- {k:["volume"],t:"Volume of a rectangular prism = length × width × height, written in cubic units like cm³.\n\nMultiply two of the measurements first. What do you get?",src:"Lesson: Geometry and Measurement · Grade 6, Quarter 3"},
- {k:["discount","sale","off"],t:"To find a sale price:\n1. Find the discount: percent × original price.\n2. Subtract the discount from the original price.\n\nWhat is the discount amount in your problem?",src:"Lesson: Percent · Grade 6, Quarter 2"},
- {k:["ratio","lowest"],t:"To write a ratio in lowest terms, divide both terms by their greatest common factor (GCF).\nExample: 8 : 12 → GCF is 4 → 2 : 3.\n\nWhat is the GCF of the two numbers in your ratio?",src:"Lesson: Ratio and Proportion · Grade 6, Quarter 2"},
- {all:1,k:["multiply","decimal"],t:"To multiply decimals:\n1. Multiply as if there were no decimal points.\n2. Count the decimal places in both numbers.\n3. Put that many decimal places in the answer.\n\nHow many decimal places do your two numbers have together?",src:"Lesson: Decimals · Grade 6, Quarter 1"},
- {all:1,k:["divide","decimal"],t:"To divide by a decimal, move the decimal point in the divisor until it is a whole number, then move the point in the dividend the same number of places.\n\nHow many places do you need to move the point in your divisor?",src:"Lesson: Decimals · Grade 6, Quarter 1"},
- {all:1,k:["add","fraction"],t:"To add fractions with different denominators:\n1. Find the least common denominator (LCD).\n2. Rewrite each fraction using the LCD.\n3. Add the numerators and keep the denominator.\n\nWhat are the denominators in your problem?",src:"Lesson: Fractions · Grade 6, Quarter 1"},
- {k:["who are you","what are you","ano ka"],t:"I'm the KaAral AI Reviewer. I run on this classroom box without internet and I only use the Grade 6 Mathematics lessons your teacher approved. I give hints and explanations so you can solve problems yourself. I never give grades.",src:"About the reviewer"},
- {k:["my data","privacy","who can see"],t:"Your answers and questions are saved only on this classroom box, under your learner code, not your name. Only your teacher can see them, and they are deleted at the end of the school year. Tap \"Privacy\" at the top to read the full notice.",src:"Data Privacy Notice"}
-];
-
-const N=T.reduce((s,t)=>s+t.items.length,0);
-const KEY="kaaral-demo-v3";
-let st={topic:0,item:{},res:{},hints:0,opened:{},flags:[],ack:false};
-try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s&&s.res)st=Object.assign(st,s)}catch(e){}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+/* ---------- helpers ---------- */
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const norm=s=>s.trim().toLowerCase().replace(/\s+/g," ").replace("cm^2","cm²").replace("cm^3","cm³");
-const key=(t,i)=>T[t].id+i;
-let view="learner",tab=0;
-const cur=()=>st.item[T[st.topic].id]||0;
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const gcd=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a};
+const lcm=(a,b)=>a*b/gcd(a,b);
+const fr=(n,d)=>{const g=gcd(n,d);n/=g;d/=g;return d===1?String(n):n+"/"+d};
+const r2=x=>Math.round(x*100)/100;
+const fmt=x=>String(r2(x));
+const peso=n=>"₱"+n.toLocaleString("en-PH");
+const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const dayStr=ms=>{const d=new Date(ms);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+function parseNum(s){
+ s=s.trim().toLowerCase().replace(/[₱,]|php|pesos?|cups?|cm[²³23]?|cm\^[23]|hours?|%|\s+$/g,"").trim();
+ let m=s.match(/^(-?\d+)\s+(\d+)\/(\d+)$/);if(m)return +m[1]+ +m[2]/ +m[3];
+ m=s.match(/^(-?\d+)\/(\d+)$/);if(m&&+m[2])return +m[1]/ +m[2];
+ m=s.match(/^(?:[a-z]\s*=\s*)?(-?\d*\.?\d+)$/);if(m)return +m[1];
+ return NaN;
+}
 
-/* privacy notice */
-let lastFocus=null;
-function openPriv(){lastFocus=document.activeElement;$("priv").hidden=false;$("priv-ack").checked=!!st.ack;$("priv-ok").disabled=!st.ack;$("priv-ack").focus()}
-function closePriv(){if(!$("priv-ack").checked)return;st.ack=true;save();$("priv").hidden=true;if(lastFocus)lastFocus.focus()}
-["priv-open","priv-open2","priv-open3","priv-open4"].forEach(id=>$(id).addEventListener("click",openPriv));
+/* ---------- curriculum: lessons and item generators ---------- */
+const TOPICS=[
+ {id:"fr",name:"Fractions",q:"Quarter 1",k:["fraction","denominator","numerator","lcd","common denominator"],
+  lesson:{intro:"A fraction names part of a whole. To add or subtract fractions with different denominators, first rewrite them so they share the least common denominator (LCD).",
+   steps:["Find the LCD of the denominators.","Rewrite each fraction with the LCD as its denominator.","Add or subtract the numerators; keep the denominator.","Simplify the answer to lowest terms."],
+   example:"1/2 + 1/3\nLCD of 2 and 3 = 6\n1/2 = 3/6 and 1/3 = 2/6\n3/6 + 2/6 = 5/6",mistake:"Adding the tops and the bottoms: 1/2 + 1/3 is not 2/5."},
+  tip:"To add or subtract fractions with unlike denominators, rewrite them using the least common denominator, then work with the numerators. To multiply, multiply numerators and denominators, then simplify.",
+  gen(){const k=ri(0,2);
+   if(k<2){let b,d;do{b=pick([2,3,4,5,6,8]);d=pick([2,3,4,5,6,8,10])}while(b===d);let a=ri(1,b-1),c=ri(1,d-1);
+    if(k===1&&a/b<c/d){[a,b,c,d]=[c,d,a,b]} if(k===1&&a*d===c*b){a=b-1;c=1;if(a*d<=c*b){c=1;d=Math.max(d,b+1)}}
+    const L=lcm(b,d),x=a*L/b,y=c*L/d,op=k===0?"+":"−",n=k===0?x+y:x-y;
+    return{q:`What is ${a}/${b} ${op} ${c}/${d}? Give the answer in lowest terms.`,v:n/L,lowest:fr(n,L),
+     h:[`The denominators ${b} and ${d} are different. Find a common denominator first.`,`The least common denominator of ${b} and ${d} is ${L}.`,`${a}/${b} = ${x}/${L} and ${c}/${d} = ${y}/${L}. Now ${k===0?"add":"subtract"} the numerators.`],
+     tl:[`Magkaiba ang denominators na ${b} at ${d}. Hanapin muna ang common denominator.`,`Ang LCD ng ${b} at ${d} ay ${L}.`,`${a}/${b} = ${x}/${L} at ${c}/${d} = ${y}/${L}. I-${k===0?"add":"subtract"} na ang numerators.`],
+     s:`${x}/${L} ${op} ${y}/${L} = ${n}/${L}${fr(n,L)!==n+"/"+L?" = "+fr(n,L):""}`}}
+   const b=pick([2,3,4,5,6]),d=pick([3,4,5,6,8]),a=ri(1,b-1),c=ri(1,d-1),n=a*c,D=b*d;
+   return{q:`What is ${a}/${b} × ${c}/${d}? Give the answer in lowest terms.`,v:n/D,lowest:fr(n,D),
+    h:["Multiply the numerators, then multiply the denominators.",`${a} × ${c} = ${n} and ${b} × ${d} = ${D}, so you get ${n}/${D}.`,`Divide the numerator and denominator by their GCF, ${gcd(n,D)}.`],
+    tl:["I-multiply ang numerators, tapos ang denominators.",`${a} × ${c} = ${n} at ${b} × ${d} = ${D}, kaya ${n}/${D}.`,`I-divide pareho sa GCF nila na ${gcd(n,D)}.`],
+    s:`${n}/${D} = ${fr(n,D)}`}}},
+ {id:"de",name:"Decimals",q:"Quarter 1",k:["decimal","point","0."],
+  lesson:{intro:"Decimals are fractions with denominators of 10, 100, 1000 and so on. Line up place values when you add, and count decimal places when you multiply.",
+   steps:["Adding: line up the decimal points and add column by column.","Multiplying: multiply as whole numbers, then count the decimal places in both factors.","Dividing by a decimal: move the decimal point in both numbers until the divisor is a whole number."],
+   example:"2.5 × 0.4\n25 × 4 = 100\n2 decimal places in all → 1.00 = 1",mistake:"Forgetting to move the decimal point in the dividend too when dividing."},
+  tip:"To multiply decimals, multiply as whole numbers, then count the decimal places in both factors. To divide by a decimal, move the decimal point in both numbers until the divisor is a whole number.",
+  gen(){const k=ri(0,2);
+   if(k===0){const a=ri(11,99)/10,b=ri(1,9)/10,v=r2(a*b);return{q:`What is ${a} × ${b}?`,v,
+    h:[`Multiply as if there were no decimal points: ${Math.round(a*10)} × ${Math.round(b*10)}.`,`${Math.round(a*10)} × ${Math.round(b*10)} = ${Math.round(a*10)*Math.round(b*10)}. Count the decimal places in both numbers.`,"There are 2 decimal places in all, so move the point 2 places to the left."],
+    tl:[`I-multiply na parang walang decimal point: ${Math.round(a*10)} × ${Math.round(b*10)}.`,`Bilangin ang decimal places sa dalawang numbers.`,"May 2 decimal places lahat, kaya ilipat ang point ng 2 places pakaliwa."],s:`${a} × ${b} = ${fmt(v)}`}}
+   if(k===1){const dv=ri(2,9)/10,qq=ri(2,12),a=r2(dv*qq);return{q:`What is ${a} ÷ ${dv}?`,v:qq,
+    h:["Make the divisor a whole number by moving its decimal point.",`Move the point one place to the right in both numbers: ${Math.round(a*10)} ÷ ${Math.round(dv*10)}.`,`How many ${Math.round(dv*10)}s are in ${Math.round(a*10)}?`],
+    tl:["Gawing whole number ang divisor sa paglipat ng decimal point.",`Ilipat ang point ng isang place pakanan sa dalawa: ${Math.round(a*10)} ÷ ${Math.round(dv*10)}.`,`Ilang ${Math.round(dv*10)} ang kasya sa ${Math.round(a*10)}?`],s:`${Math.round(a*10)} ÷ ${Math.round(dv*10)} = ${qq}`}}
+   const a=ri(101,899)/100,b=ri(11,89)/10,v=r2(a+b);return{q:`What is ${a} + ${b}?`,v,
+    h:["Line up the decimal points before adding.",`Write ${b} as ${b.toFixed(2)} so both have two decimal places.`,`Add ${a.toFixed(2)} + ${b.toFixed(2)} column by column.`],
+    tl:["I-line up muna ang decimal points.",`Isulat ang ${b} bilang ${b.toFixed(2)}.`,`I-add ang ${a.toFixed(2)} + ${b.toFixed(2)} column by column.`],s:`${a.toFixed(2)} + ${b.toFixed(2)} = ${v.toFixed(2)}`}}},
+ {id:"ra",name:"Ratio and Proportion",q:"Quarter 2",k:["ratio","proportion","lowest terms","gcf",":"],
+  lesson:{intro:"A ratio compares two quantities. A proportion says two ratios are equal.",
+   steps:["Write the ratio in the order the problem asks.","Simplify by dividing both terms by their greatest common factor (GCF).","For a proportion, find what you multiply by, or use cross products."],
+   example:"12 girls : 18 boys\nGCF of 12 and 18 = 6\n12 ÷ 6 : 18 ÷ 6 = 2 : 3",mistake:"Writing the ratio in the wrong order (boys : girls instead of girls : boys)."},
+  tip:"A ratio compares two quantities. Write it in lowest terms by dividing both terms by their greatest common factor. In a proportion, the cross products are equal.",
+  gen(){const k=ri(0,2);
+   if(k===0){let m,n;do{m=ri(1,5);n=ri(2,7)}while(gcd(m,n)!==1||m===n);const g=ri(2,6),a=m*g,b=n*g;return{q:`A class has ${a} girls and ${b} boys. What is the ratio of girls to boys in lowest terms?`,ratio:[m,n],
+    h:["Write the ratio girls : boys first.",`${a} : ${b}. Find the greatest common factor of ${a} and ${b}.`,`The GCF is ${g}. Divide both terms by ${g}.`],
+    tl:["Isulat muna ang ratio na girls : boys.",`${a} : ${b}. Hanapin ang GCF ng ${a} at ${b}.`,`Ang GCF ay ${g}. I-divide ang dalawa sa ${g}.`],s:`${a} : ${b} = ${m} : ${n}`}}
+   if(k===1){const a=ri(1,5),b=ri(a+1,8),f=ri(2,6);return{q:`Solve the proportion ${a}/${b} = n/${b*f}. What is n?`,v:a*f,
+    h:[`What do you multiply ${b} by to get ${b*f}?`,`${b} × ${f} = ${b*f}, so multiply the numerator by ${f} too.`,`${a} × ${f} = ?`],
+    tl:[`Ano ang i-multiply sa ${b} para maging ${b*f}?`,`${b} × ${f} = ${b*f}, kaya i-multiply din ang numerator sa ${f}.`,`${a} × ${f} = ?`],s:`n = ${a} × ${f} = ${a*f}`}}
+   const c=ri(2,4),p=pick([4,5,6]),f=ri(2,4);return{q:`${c} cups of rice feed ${p} people. How many cups are needed for ${p*f} people?`,v:c*f,
+    h:[`Set up a proportion: ${c}/${p} = c/${p*f}.`,`${p*f} is ${f} times ${p}.`,`Multiply ${c} cups by ${f}.`],
+    tl:[`Gumawa ng proportion: ${c}/${p} = c/${p*f}.`,`Ang ${p*f} ay ${f} beses ng ${p}.`,`I-multiply ang ${c} cups sa ${f}.`],s:`${c} × ${f} = ${c*f} cups`}}},
+ {id:"pe",name:"Percent",q:"Quarter 2",k:["percent","%","discount","sale"],
+  lesson:{intro:"Percent means “per hundred.” 25% is 25 out of 100, or 1/4.",
+   steps:["Change the percent to a fraction or decimal.","Multiply by the whole to find the part.","To find the percent, divide the part by the whole, then multiply by 100.","For a discount, subtract it from the original price."],
+   example:"20% off a ₱400 bag\n20% of 400 = 0.20 × 400 = 80\n₱400 − ₱80 = ₱320",mistake:"Giving the discount (₱80) instead of the sale price (₱320)."},
+  tip:"Percent means per hundred. Change the percent to a fraction or decimal, then multiply. To find what percent one number is of another, divide the part by the whole and multiply by 100.",
+  gen(){const k=ri(0,2);
+   if(k===0){const p=pick([10,20,25,50,75]),N=pick([20,40,60,80,120,200]);return{q:`What is ${p}% of ${N}?`,v:p*N/100,
+    h:[`Percent means “out of 100.” ${p}% = ${p}/100.`,`${p}/100 is the same as ${fr(p,100)}.`,`Find ${fr(p,100)} of ${N}.`],
+    tl:[`Ang percent ay “out of 100.” ${p}% = ${p}/100.`,`Ang ${p}/100 ay katumbas ng ${fr(p,100)}.`,`Hanapin ang ${fr(p,100)} ng ${N}.`],s:`${p}% of ${N} = ${p*N/100}`}}
+   if(k===1){const W=pick([20,40,50,80,200]),p=pick([10,20,25,50,75]),P=W*p/100;return{q:`${P} is what percent of ${W}?`,v:p,
+    h:[`Divide the part by the whole: ${P} ÷ ${W}.`,`${P} ÷ ${W} = ${P/W}.`,"Multiply by 100 to change it to a percent."],
+    tl:[`I-divide ang part sa whole: ${P} ÷ ${W}.`,`${P} ÷ ${W} = ${P/W}.`,"I-multiply sa 100 para maging percent."],s:`${P/W} × 100 = ${p}%`}}
+   const pr=pick([200,400,500,800,1000]),p=pick([10,20,25,30,50]),d=pr*p/100;return{q:`A ${peso(pr)} bag is on sale at ${p}% off. What is the sale price in pesos?`,v:pr-d,
+    h:[`First find ${p}% of ${peso(pr)}.`,`${p}% of ${pr} = ${p/100} × ${pr} = ${d}.`,"Subtract the discount from the original price."],
+    tl:[`Hanapin muna ang ${p}% ng ${peso(pr)}.`,`${p}% ng ${pr} = ${d}.`,"Ibawas ang discount sa original price."],s:`${peso(pr)} − ${peso(d)} = ${peso(pr-d)}`}}},
+ {id:"ge",name:"Geometry and Measurement",q:"Quarter 3",k:["area","triangle","circle","circumference","volume","prism","perimeter"],
+  lesson:{intro:"Measurement formulas tell you how much space a shape covers or holds.",
+   steps:["Triangle area = (base × height) ÷ 2, in square units.","Circle circumference = π × diameter, with π ≈ 3.14.","Rectangular prism volume = length × width × height, in cubic units."],
+   example:"Triangle, base 10 cm, height 6 cm\n(10 × 6) ÷ 2 = 30 cm²",mistake:"Forgetting to divide by 2 for a triangle, or using the radius instead of the diameter."},
+  tip:"Area of a triangle = (base × height) ÷ 2. Circumference of a circle = π × diameter, using π ≈ 3.14. Volume of a rectangular prism = length × width × height.",
+  gen(){const k=ri(0,2);
+   if(k===0){const b=ri(2,12)*2,h=ri(3,12);return{q:`A triangle has a base of ${b} cm and a height of ${h} cm. What is its area in cm²?`,v:b*h/2,
+    h:["Area of a triangle = (base × height) ÷ 2.",`Base × height = ${b} × ${h} = ${b*h}.`,`Now divide ${b*h} by 2.`],
+    tl:["Area ng triangle = (base × height) ÷ 2.",`${b} × ${h} = ${b*h}.`,`I-divide ang ${b*h} sa 2.`],s:`(${b} × ${h}) ÷ 2 = ${b*h/2} cm²`}}
+   if(k===1){const d=ri(4,20);return{q:`A circle has a diameter of ${d} cm. Using π = 3.14, what is its circumference in cm?`,v:r2(3.14*d),
+    h:["Circumference = π × diameter.",`Multiply 3.14 × ${d}.`,`3 × ${d} = ${3*d}, and 0.14 × ${d} = ${r2(0.14*d)}. Add them.`],
+    tl:["Circumference = π × diameter.",`I-multiply ang 3.14 × ${d}.`,`3 × ${d} = ${3*d}, at 0.14 × ${d} = ${r2(0.14*d)}. Pagsamahin.`],s:`3.14 × ${d} = ${fmt(3.14*d)} cm`}}
+   const l=ri(2,9),w=ri(2,6),h=ri(2,8);return{q:`A box is ${l} cm long, ${w} cm wide and ${h} cm high. What is its volume in cm³?`,v:l*w*h,
+    h:["Volume of a rectangular prism = length × width × height.",`Start with ${l} × ${w} = ${l*w}.`,`Now multiply ${l*w} by ${h}.`],
+    tl:["Volume = length × width × height.",`Unahin ang ${l} × ${w} = ${l*w}.`,`I-multiply ang ${l*w} sa ${h}.`],s:`${l} × ${w} × ${h} = ${l*w*h} cm³`}}},
+ {id:"oo",name:"Order of Operations",q:"Quarter 3",k:["gemdas","pemdas","order of operations","grouping","parenthes"],
+  lesson:{intro:"When a problem has several operations, GEMDAS tells you the order.",
+   steps:["G: grouping symbols first, like ( ).","E: exponents.","MD: multiplication and division, from left to right.","AS: addition and subtraction, from left to right."],
+   example:"8 + 4 × 3 − 2\n4 × 3 = 12\n8 + 12 − 2 = 18",mistake:"Working strictly left to right: 8 + 4 = 12, then × 3 = 36."},
+  tip:"Follow GEMDAS: grouping symbols, exponents, multiplication and division from left to right, then addition and subtraction from left to right.",
+  gen(){const k=ri(0,2);
+   if(k===0){const a=ri(2,12),b=ri(2,9),c=ri(2,9),d=ri(1,a);return{q:`What is ${a} + ${b} × ${c} − ${d}?`,v:a+b*c-d,
+    h:["Use GEMDAS: multiplication comes before addition and subtraction.",`Do ${b} × ${c} first.`,`${b} × ${c} = ${b*c}, so the problem is ${a} + ${b*c} − ${d}. Work left to right.`],
+    tl:["Gamitin ang GEMDAS: multiplication muna bago addition at subtraction.",`Unahin ang ${b} × ${c}.`,`${b} × ${c} = ${b*c}, kaya ${a} + ${b*c} − ${d}.`],s:`${a} + ${b*c} − ${d} = ${a+b*c-d}`}}
+   if(k===1){const a=ri(2,9),b=ri(2,9),c=ri(2,5),d=ri(1,9);return{q:`What is (${a} + ${b}) × ${c} − ${d}?`,v:(a+b)*c-d,
+    h:["Work inside the grouping symbols first.",`${a} + ${b} = ${a+b}, so the problem is ${a+b} × ${c} − ${d}.`,"Multiply before you subtract."],
+    tl:["Unahin ang nasa loob ng grouping symbols.",`${a} + ${b} = ${a+b}, kaya ${a+b} × ${c} − ${d}.`,"Mag-multiply bago mag-subtract."],s:`${(a+b)*c} − ${d} = ${(a+b)*c-d}`}}
+   const b=ri(2,6),q=ri(2,9),a=b*q,c=ri(2,9),d=ri(2,9);return{q:`What is ${a} ÷ ${b} + ${c} × ${d}?`,v:q+c*d,
+    h:["Do division and multiplication before addition.",`${a} ÷ ${b} = ${q} and ${c} × ${d} = ${c*d}.`,"Add the two results."],
+    tl:["Unahin ang division at multiplication bago addition.",`${a} ÷ ${b} = ${q} at ${c} × ${d} = ${c*d}.`,"Pagsamahin ang dalawang sagot."],s:`${q} + ${c*d} = ${q+c*d}`}}}
+];
+const T=id=>TOPICS.find(t=>t.id===id);
+function check(it,raw){
+ const s=raw.trim();if(!s)return null;
+ if(it.ratio){const m=s.match(/^(\d+)\s*(?::|to|\/)\s*(\d+)$/i);if(!m)return{ok:false};
+  const a=+m[1],b=+m[2];if(a*it.ratio[1]!==b*it.ratio[0])return{ok:false};
+  return a===it.ratio[0]?{ok:true}:{ok:false,almost:"Right ratio, but not in lowest terms yet."}}
+ const v=parseNum(s);if(isNaN(v))return{ok:false};
+ if(Math.abs(v-it.v)>1e-6)return{ok:false};
+ if(it.lowest&&s.includes("/")){const m=s.match(/(\d+)\/(\d+)$/);if(m&&gcd(+m[1],+m[2])>1)return{ok:false,almost:"Correct value. Now write it in lowest terms."}}
+ return{ok:true};
+}
+const answerText=it=>it.ratio?it.ratio[0]+":"+it.ratio[1]:(it.lowest||fmt(it.v));
+
+/* ---------- roster, sample class ---------- */
+const ROSTER=Array.from({length:12},(_,i)=>"G6-A-"+String(i+1).padStart(2,"0"));
+const ME_DEFAULT="G6-A-07";
+let seed=11;const srnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const DIFF={fr:.7,de:.82,ra:.5,pe:.63,ge:.72,oo:.78};
+const NOW=Date.now(),DAY=864e5;
+const SAMPLE={};
+ROSTER.forEach((code,n)=>{if(code===ME_DEFAULT)return;const skill=.78+(n%5)*.06,att=[];
+ for(let d=13;d>=0;d--){if(srnd()<.35)continue;const cnt=2+Math.floor(srnd()*6);
+  for(let j=0;j<cnt;j++){const t=TOPICS[Math.floor(srnd()*6)].id,ok=srnd()<Math.min(.97,DIFF[t]*skill+.08),hints=ok?(srnd()<.6?0:1+Math.floor(srnd()*2)):1+Math.floor(srnd()*3);
+   att.push({t,ok,hints,ts:NOW-d*DAY-Math.floor(srnd()*6e6),mode:"practice"})}}
+ SAMPLE[code]={attempts:att,quizzes:[],assign:{}}});
+
+/* ---------- state ---------- */
+const KEY="kaaral-box-v4";
+const fresh=()=>({ack:false,role:null,code:null,view:null,arg:null,users:{},assignments:[
+  {id:"a1",title:"Ratio warm-up",topic:"ra",n:5,due:dayStr(NOW+3*DAY),created:NOW-2*DAY},
+  {id:"a2",title:"Percent check",topic:"pe",n:5,due:dayStr(NOW+6*DAY),created:NOW-DAY}],
+ flags:[{id:"f0",code:"G6-A-04",q:"Is 0.5 the same as 1/2?",a:"Yes. 0.5 means 5 tenths, and 5/10 simplifies to 1/2.",ts:NOW-DAY,status:"open",note:""}],
+ settings:{taglish:false,topicsOn:{fr:1,de:1,ra:1,pe:1,ge:1,oo:1},reviewerOn:true},lastSync:NOW-3*DAY,syncs:[]});
+let st=fresh();
+try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s&&s.users)st=Object.assign(fresh(),s)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const me=()=>{const c=st.code;if(!st.users[c])st.users[c]={attempts:[],quizzes:[],assign:{},cur:{},badges:[],hintsOpened:0};return st.users[c]};
+const learnerData=code=>code in SAMPLE?{attempts:SAMPLE[code].attempts.concat((st.users[code]||{}).attempts||[]),quizzes:(st.users[code]||{}).quizzes||[],assign:Object.assign({},SAMPLE[code].assign,(st.users[code]||{}).assign||{})}:(st.users[code]||{attempts:[],quizzes:[],assign:{}});
+const activeTopics=()=>TOPICS.filter(t=>st.settings.topicsOn[t.id]);
+
+/* ---------- mastery and badges ---------- */
+function topicStats(atts,tid){const a=atts.filter(x=>x.t===tid),last=a.slice(-10),c=last.filter(x=>x.ok).length;
+ const acc=last.length?c/last.length:0;let lvl="Not started",cls="";
+ if(a.length){if(last.length>=5&&acc>=.8){lvl="Mastered";cls="ok"}else if(acc>=.6){lvl="Practicing";cls=""}else{lvl="Needs review";cls="warn"}}
+ return{n:a.length,acc,lvl,cls,correct:a.filter(x=>x.ok).length}}
+const BADGES=[
+ {id:"first",name:"First correct answer",test:u=>u.attempts.some(a=>a.ok)},
+ {id:"five",name:"Five in a row",test:u=>{let r=0,m=0;u.attempts.forEach(a=>{r=a.ok?r+1:0;m=Math.max(m,r)});return m>=5}},
+ {id:"nohint",name:"No-hint hero: 10 correct without hints",test:u=>u.attempts.filter(a=>a.ok&&!a.hints).length>=10},
+ {id:"master",name:"Mastered a topic",test:u=>TOPICS.some(t=>topicStats(u.attempts,t.id).lvl==="Mastered")},
+ {id:"quiz",name:"Perfect quiz",test:u=>u.quizzes.some(q=>q.score===q.n)},
+ {id:"explorer",name:"Tried all six topics",test:u=>TOPICS.every(t=>u.attempts.some(a=>a.t===t.id))}];
+const BADGE_SVG='<svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="12" r="9" fill="#f2b705"/><path d="M9 19l-2 7 7-3 7 3-2-7" fill="#12355b"/><path d="M10 12l3 3 5-6" stroke="#12355b" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>';
+function streakDays(atts){const days=new Set(atts.map(a=>dayStr(a.ts)));let n=0;for(let d=0;d<30;d++){if(days.has(dayStr(NOW-d*DAY)))n++;else if(d>0)break}return n}
+
+/* ---------- privacy ---------- */
+let lastFocus=null,afterPriv=null;
+function openPriv(then){lastFocus=document.activeElement;afterPriv=then||null;$("priv").hidden=false;$("priv-ack").checked=!!st.ack;$("priv-ok").disabled=!st.ack;$("priv-ack").focus()}
+function closePriv(){if(!$("priv-ack").checked)return;st.ack=true;save();$("priv").hidden=true;if(afterPriv){const f=afterPriv;afterPriv=null;f()}else if(lastFocus)lastFocus.focus()}
+$("priv-open").addEventListener("click",()=>openPriv());
+document.addEventListener("click",e=>{if(e.target.closest(".privlink"))openPriv()});
 $("priv-ack").addEventListener("change",e=>{$("priv-ok").disabled=!e.target.checked});
 $("priv-ok").addEventListener("click",closePriv);
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("priv").hidden&&st.ack)closePriv()});
 
-function topicStats(t){let d=0;T[t].items.forEach((_,i)=>{if(st.res[key(t,i)]!==undefined)d++});return{d,n:T[t].items.length}}
-function renderTopics(){
- const done=Object.keys(st.res).length;$("sub-total").textContent=done+" of "+N+" items done";
- $("side-h").textContent=view==="teacher"?"Filter by topic":"Topics";
- const all=st.tf===-1||st.tf===undefined;
- $("topics").innerHTML=(view==="teacher"?['<li><button data-t="-1" aria-current="'+all+'"><span class="nm">All topics</span><span class="ct"></span></button></li>']:[]).concat(T.map((t,i)=>{const s=topicStats(i),on=view==="teacher"?st.tf===i:st.topic===i;
-  return '<li><button data-t="'+i+'" aria-current="'+on+'"><span class="nm">'+esc(t.name)+'</span><span class="ct">'+s.d+'/'+s.n+'</span><span class="pb"><s style="width:'+Math.round(s.d/s.n*100)+'%"></s></span></button></li>'})).join("");
- $("mobtopics").innerHTML=(view==="teacher"?['<button data-t="-1" aria-current="'+all+'">All topics</button>']:[]).concat(T.map((t,i)=>'<button data-t="'+i+'" aria-current="'+(view==="teacher"?st.tf===i:st.topic===i)+'">'+esc(t.name)+'</button>')).join("");
-}
-function pick(i){if(view==="teacher"){st.tf=i;save();renderTopics();teacher();}else{if(i<0)return;st.topic=i;save();tab=st.opened[key(i,cur())]||0;renderTopics();render();}}
-$("topics").addEventListener("click",e=>{const b=e.target.closest("button[data-t]");if(b)pick(+b.dataset.t)});
-$("mobtopics").addEventListener("click",e=>{const b=e.target.closest("button[data-t]");if(b)pick(+b.dataset.t)});
+/* ---------- sign-in ---------- */
+let signRole="learner";
+function setRole(r){signRole=r;$("role-learner").setAttribute("aria-pressed",r==="learner");$("role-teacher").setAttribute("aria-pressed",r==="teacher");$("sf-learner").hidden=r!=="learner";$("sf-teacher").hidden=r!=="teacher";$("signerr").textContent=""}
+$("role-learner").addEventListener("click",()=>setRole("learner"));
+$("role-teacher").addEventListener("click",()=>setRole("teacher"));
+$("signform").addEventListener("submit",e=>{e.preventDefault();
+ if(signRole==="learner"){const c=$("code").value.trim().toUpperCase();if(!ROSTER.includes(c)){$("signerr").textContent="That code is not on this class list. Check your card or ask your teacher.";return}
+  const go=()=>{st.role="learner";st.code=c;st.view="home";st.arg=null;save();boot()};st.ack?go():openPriv(go)}
+ else{if($("pin").value!=="2468"){$("signerr").textContent="Wrong PIN. The demo PIN is 2468.";return}
+  st.role="teacher";st.code="Teacher";st.view="overview";st.arg=null;save();boot()}});
+$("signout").addEventListener("click",()=>{run++;st.role=null;st.code=null;save();$("pin").value="";$("code").value="";boot()});
 
-function render(){
- const t=T[st.topic],i=cur(),it=t.items[i],k=key(st.topic,i),r=st.res[k],op=st.opened[k]||0;
- $("crumb-topic").textContent=t.name;$("topic-title").textContent=t.name;
- $("item-tag").textContent="Item "+(i+1)+" of "+t.items.length;
- $("dots").innerHTML=t.items.map((_,j)=>{const rr=st.res[key(st.topic,j)];return '<button class="dot'+(rr===1?" ok":rr===0?" no":"")+'" data-i="'+j+'" aria-current="'+(j===i)+'" aria-label="Item '+(j+1)+'">'+(j+1)+'</button>'}).join("");
- $("question").textContent=it.q;
+/* ---------- navigation ---------- */
+const LNAV=[["home","Home"],["topics","Lessons"],["practice","Practice"],["quiz","Quizzes"],["progress","My progress"]];
+const TNAV=[["overview","Class overview"],["learners","Learners"],["assignments","Assignments"],["flags","Flagged replies"],["content","Content and settings"],["box","Box status"]];
+function go(view,arg){if(quiz&&quiz.active&&view!=="quiz"){quiz=null}st.view=view;st.arg=arg===undefined?null:arg;save();render()}
+function renderNav(){
+ const items=st.role==="teacher"?TNAV:LNAV,open=st.flags.filter(f=>f.status==="open").length;
+ const cur=st.view==="lesson"?"topics":st.view==="learner"?"learners":st.view;
+ $("nav").innerHTML='<div class="lbl">'+(st.role==="teacher"?"Teacher":"Learner")+'</div>'+items.map(([v,l])=>'<button type="button" data-v="'+v+'" aria-current="'+(cur===v)+'"><span>'+l+'</span>'+(v==="flags"&&open?'<span class="count">'+open+'</span>':"")+'</button>').join("")+
+  '<div class="navfoot">Data stays on this classroom box. <button type="button" class="privlink">Privacy notice</button></div>';
+ $("mobnav").innerHTML=items.map(([v,l])=>'<button type="button" data-v="'+v+'" aria-current="'+(cur===v)+'">'+l+'</button>').join("");
+}
+["nav","mobnav"].forEach(id=>$(id).addEventListener("click",e=>{const b=e.target.closest("button[data-v]");if(b)go(b.dataset.v)}));
+const M=()=>$("main");
+document.addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(b&&!b.disabled)go(b.dataset.go,b.dataset.arg)});
+
+/* ---------- learner views ---------- */
+function vHome(){
+ const u=me(),s=streakDays(u.attempts),todayN=u.attempts.filter(a=>dayStr(a.ts)===today()).length;
+ const pend=st.assignments.filter(a=>!u.assign[a.id]&&st.settings.topicsOn[a.topic]);
+ const recent=u.attempts.slice(-1)[0],cont=recent?T(recent.t):TOPICS[0];
+ const weak=activeTopics().map(t=>({t,s:topicStats(u.attempts,t.id)})).filter(x=>x.s.n).sort((a,b)=>a.s.acc-b.s.acc)[0];
+ M().innerHTML=`<p class="crumb">Home</p><h1>Magandang araw, ${esc(st.code)}!</h1><p class="lead">Your Mathematics 6 review on the classroom box.</p>
+ <div class="stack">
+ <div class="kpis">
+  <div class="kpi"><b>${todayN}</b><span>items practiced today</span></div>
+  <div class="kpi"><b>${s} day${s===1?"":"s"}</b><span>practice streak</span></div>
+  <div class="kpi"><b>${activeTopics().filter(t=>topicStats(u.attempts,t.id).lvl==="Mastered").length} / ${activeTopics().length}</b><span>topics mastered</span></div>
+  <div class="kpi"><b>${BADGES.filter(b=>b.test(u)).length}</b><span>badges earned</span></div>
+ </div>
+ <div class="grid2">
+  <div class="card"><h2>Assigned by your teacher</h2>${pend.length?pend.map(a=>`<div class="row" style="justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line)"><div><b>${esc(a.title)}</b><br><span class="muted" style="font-size:13px">${esc(T(a.topic).name)} · ${a.n} items · due ${esc(a.due)}</span></div><button class="btn sm" type="button" data-go="quiz" data-arg="assign:${a.id}">Start</button></div>`).join(""):'<p class="muted">No pending assignments. Nice work!</p>'}</div>
+  <div class="card"><h2>Keep going</h2><p style="margin:0 0 12px">${recent?"Pick up where you left off in <b>"+esc(cont.name)+"</b>.":"Start with <b>Fractions</b>, the first Quarter 1 topic."}</p>
+   <div class="row"><button class="btn" type="button" data-go="practice" data-arg="${cont.id}">Practice ${esc(cont.name)}</button><button class="btn line" type="button" data-go="lesson" data-arg="${cont.id}">Read the lesson</button></div>
+   ${weak&&weak.s.lvl==="Needs review"?`<p class="note">Suggested review: <b>${esc(weak.t.name)}</b> (${Math.round(weak.s.acc*100)}% on your last tries).</p>`:""}</div>
+ </div>
+ <div class="card"><h2>Your topics</h2><div class="tiles">${activeTopics().map(t=>{const s=topicStats(u.attempts,t.id);return `<button class="tile" type="button" data-go="practice" data-arg="${t.id}"><span class="muted" style="font-size:12px">${t.q}</span><h3>${esc(t.name)}</h3><span class="lvl" style="color:var(--${s.cls==="ok"?"green":s.cls==="warn"?"amber":"soft"})">${s.lvl}</span><span class="pb"><s style="width:${Math.round(s.acc*100)}%"></s></span></button>`}).join("")}</div></div>
+ </div>`;
+}
+function vTopics(){
+ M().innerHTML=`<p class="crumb">Lessons</p><h1>Mathematics 6 lessons</h1><p class="lead">Teacher-approved lessons stored on this box. The AI reviewer answers only from these.</p>
+ <div class="tiles">${activeTopics().map(t=>`<div class="tile"><span class="muted" style="font-size:12px">${t.q}</span><h3>${esc(t.name)}</h3><p style="margin:0;font-size:14px" class="muted">${esc(t.lesson.intro)}</p><div class="row" style="margin-top:auto"><button class="btn sm" type="button" data-go="lesson" data-arg="${t.id}">Open lesson</button><button class="btn line sm" type="button" data-go="practice" data-arg="${t.id}">Practice</button></div></div>`).join("")}</div>`;
+}
+function vLesson(id){
+ const t=T(id)||TOPICS[0];
+ M().innerHTML=`<p class="crumb"><button type="button" data-go="topics">Lessons</button> › ${esc(t.name)}</p><h1>${esc(t.name)}</h1><p class="lead">${t.q} · Mathematics 6</p>
+ <div class="grid2 lesson"><div class="card"><h2>Key idea</h2><p style="margin-top:0">${esc(t.lesson.intro)}</p><h2>Steps</h2><ol>${t.lesson.steps.map(s=>"<li>"+esc(s)+"</li>").join("")}</ol></div>
+ <div class="stack"><div class="card"><h2>Worked example</h2><div class="example">${esc(t.lesson.example)}</div></div><div class="card"><h2>Common mistake</h2><p style="margin:0">${esc(t.lesson.mistake)}</p></div>
+ <div class="row"><button class="btn" type="button" data-go="practice" data-arg="${t.id}">Practice this topic</button><button class="btn line" type="button" data-go="quiz" data-arg="topic:${t.id}">Take a 5-item quiz</button></div></div></div>`;
+}
+let tab=0;
+function curItem(tid){const u=me();if(!u.cur[tid]){u.cur[tid]={it:T(tid).gen(),op:0,res:null,tries:0};save()}return u.cur[tid]}
+function vPractice(id){
+ if(!id||!st.settings.topicsOn[id])id=(activeTopics()[0]||TOPICS[0]).id;st.arg=id;
+ const t=T(id),u=me(),c=curItem(id),it=c.it,s=topicStats(u.attempts,id),tl=st.settings.taglish,hints=tl?it.tl:it.h;
+ if(tab>c.op)tab=c.op;
+ M().innerHTML=`<p class="crumb">Practice › ${esc(t.name)}</p><div class="row" style="justify-content:space-between;align-items:flex-start"><div><h1>${esc(t.name)}</h1><p class="lead">Answer first. Open hints one at a time if you get stuck.</p></div>
+ <div class="row"><select id="ptopic" aria-label="Topic">${activeTopics().map(x=>`<option value="${x.id}"${x.id===id?" selected":""}>${esc(x.name)}</option>`).join("")}</select><button class="btn line sm" type="button" data-go="lesson" data-arg="${id}">Lesson</button></div></div>
+ <div class="card">
+  <div class="row" style="justify-content:space-between;margin-bottom:14px"><span class="tag">${s.lvl} · ${s.n} tried · ${Math.round(s.acc*100)}% recent</span><span class="tag">New questions every time</span></div>
+  <p class="q" id="question">${esc(it.q)}</p>
+  <form class="answer" id="answer-form"><input type="text" id="answer" autocomplete="off" placeholder="Type your answer" aria-label="Your answer" ${c.res?"disabled":""}><button class="btn" type="submit" id="check-btn" ${c.res?"disabled":""}>Check answer</button></form>
+  <div class="fb" id="feedback" aria-live="polite">.</div>
+ </div>
+ <div class="card" style="margin-top:16px"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Hints</h2>${tl?'<span class="tag warn">Taglish hints on</span>':""}</div>
+  <div class="htabs" role="tablist" id="htabs">${["Hint 1","Hint 2","Hint 3","Solution"].map((l,j)=>`<button type="button" role="tab" data-h="${j}" aria-selected="${c.op>0&&j===tab-1}"${j>=c.op?" disabled":""}>${l}</button>`).join("")}</div>
+  <div class="hbody${!c.op?" locked":tab===4?" sol":""}" id="hbody" role="tabpanel">${!c.op?"No hints opened yet. Try the item first, then open Hint 1 if you need help.":esc(tab===4?it.s:hints[tab-1])}</div>
+  <div class="foot"><button class="btn gold" type="button" id="hint-btn" ${c.op>=4?"disabled":""}>${c.op<3?"Open hint "+(c.op+1):c.op===3?"Show worked solution":"All hints opened"}</button>
+  <button class="btn" type="button" id="next-btn">${c.res?"Next question":"Skip to a new question"}</button></div>
+ </div>`;
  const fb=$("feedback");
- if(r===1){fb.className="fb ok";fb.textContent="Correct. "+(op?"You used "+Math.min(op,3)+" hint"+(op>1?"s":"")+".":"No hints needed.")}
- else if(r===0){fb.className="fb no";fb.textContent="Marked for review. Study the worked solution, then try the next item."}
- else{fb.className="fb";fb.textContent="."}
- $("answer").disabled=$("check-btn").disabled=r!==undefined;if(r===undefined)$("answer").value="";
- const labels=["Hint 1","Hint 2","Hint 3","Solution"];
- if(tab>op)tab=op;
- $("htabs").innerHTML=labels.map((l,j)=>'<button role="tab" data-h="'+j+'" aria-selected="'+(op>0&&j===tab-1)+'"'+(j>=op?" disabled":"")+'>'+l+'</button>').join("");
- const hb=$("hbody");
- if(!op){hb.className="hbody locked";hb.textContent="No hints opened yet. Try the item first, then open Hint 1 if you need help."}
- else{const j=tab-1;hb.className="hbody"+(j===3?" sol":"");hb.textContent=j===3?it.s:it.h[j]}
- const hbtn=$("hint-btn");hbtn.disabled=op>=4;hbtn.textContent=op<3?"Open hint "+(op+1):op===3?"Show worked solution":"All hints opened";
- $("prev-btn").disabled=i===0;$("next-btn").textContent=i<t.items.length-1?"Next item":(st.topic<T.length-1?"Next topic":"Done");
+ if(c.res==="ok"){fb.className="fb ok";fb.textContent="Correct! "+(c.op?"You used "+Math.min(c.op,3)+" hint"+(c.op>1?"s":"")+".":"No hints needed.")}
+ else if(c.res==="no"){fb.className="fb no";fb.textContent="Marked for review. Study the worked solution, then try a new question."}
+ $("ptopic").addEventListener("change",e=>go("practice",e.target.value));
+ $("htabs").addEventListener("click",e=>{const b=e.target.closest("button[data-h]");if(!b||b.disabled)return;tab=+b.dataset.h+1;vPractice(id)});
+ $("hint-btn").addEventListener("click",()=>{if(c.op>=4)return;c.op++;tab=c.op;u.hintsOpened++;if(c.op===4&&!c.res){c.res="no";u.attempts.push({t:id,ok:false,hints:3,ts:Date.now(),mode:"practice"})}save();vPractice(id)});
+ $("answer-form").addEventListener("submit",e=>{e.preventDefault();if(c.res)return;const r=check(it,$("answer").value);if(!r)return;c.tries++;
+  if(r.ok){c.res="ok";u.attempts.push({t:id,ok:true,hints:Math.min(c.op,3),ts:Date.now(),mode:"practice"});save();vPractice(id);return}
+  fb.className="fb "+(r.almost?"warn":"no");fb.textContent=r.almost||(c.op<3?"Not yet. Check your work, or open a hint.":"Not yet. You can open the worked solution.")});
+ $("next-btn").addEventListener("click",()=>{if(!c.res&&c.tries)u.attempts.push({t:id,ok:false,hints:Math.min(c.op,3),ts:Date.now(),mode:"practice"});u.cur[id]=null;tab=0;save();vPractice(id)});
+ refreshChips();
 }
-$("dots").addEventListener("click",e=>{const b=e.target.closest(".dot");if(!b)return;st.item[T[st.topic].id]=+b.dataset.i;tab=st.opened[key(st.topic,+b.dataset.i)]||0;save();render()});
-$("htabs").addEventListener("click",e=>{const b=e.target.closest("button[data-h]");if(!b||b.disabled)return;tab=+b.dataset.h+1;render()});
-$("hint-btn").addEventListener("click",()=>{
- const k=key(st.topic,cur());const op=st.opened[k]||0;if(op>=4)return;
- st.opened[k]=op+1;if(op<3)st.hints++;tab=op+1;
- if(op===3&&st.res[k]===undefined)st.res[k]=0;
- save();renderTopics();render();
-});
-$("answer-form").addEventListener("submit",e=>{
- e.preventDefault();const k=key(st.topic,cur());if(st.res[k]!==undefined)return;
- const it=T[st.topic].items[cur()],v=norm($("answer").value);if(!v)return;
- if(it.a.map(norm).includes(v)){st.res[k]=1;save();renderTopics();render();}
- else{const fb=$("feedback");fb.className="fb no";fb.textContent=(st.opened[k]||0)<3?"Not yet. Check your work, or open a hint.":"Not yet. You can open the worked solution."}
-});
-function move(d){const t=T[st.topic],i=cur()+d;
- if(i<0)return;
- if(i>=t.items.length){if(st.topic<T.length-1){st.topic++;tab=st.opened[key(st.topic,cur())]||0}}
- else{st.item[t.id]=i;tab=st.opened[key(st.topic,i)]||0}
- save();renderTopics();render();}
-$("prev-btn").addEventListener("click",()=>move(-1));
-$("next-btn").addEventListener("click",()=>move(1));
+let quiz=null;
+function startQuiz(spec){
+ let tid,n=5,title,aid=null;
+ if(spec&&spec.startsWith("assign:")){const a=st.assignments.find(x=>x.id===spec.slice(7));if(!a)return vQuizSetup();tid=a.topic;n=a.n;title=a.title;aid=a.id}
+ else{tid=spec&&spec.startsWith("topic:")?spec.slice(6):"mix";title=tid==="mix"?"Mixed review":T(tid).name+" quiz"}
+ const items=Array.from({length:n},()=>{const t=tid==="mix"?pick(activeTopics()):T(tid);const it=t.gen();it.t=t.id;return it});
+ quiz={active:true,title,aid,tid,items,i:0,answers:[]};setChat();vQuizRun();
+}
+function vQuizSetup(){
+ const u=me();
+ M().innerHTML=`<p class="crumb">Quizzes</p><h1>Quizzes</h1><p class="lead">Five items, no hints. Scores come from teacher-approved answer keys; the AI reviewer never grades.</p>
+ <div class="grid2"><div class="card"><h2>Start a quiz</h2><label class="f" for="qtopic">Topic<select id="qtopic"><option value="mix">Mixed review (all topics)</option>${activeTopics().map(t=>`<option value="${t.id}">${esc(t.name)}</option>`).join("")}</select></label><button class="btn" type="button" id="qstart" style="margin-top:12px">Start quiz</button>
+ <h2 style="margin-top:20px">Assignments</h2>${st.assignments.filter(a=>st.settings.topicsOn[a.topic]).map(a=>`<div class="row" style="justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line)"><div><b>${esc(a.title)}</b><br><span class="muted" style="font-size:13px">${esc(T(a.topic).name)} · ${a.n} items · due ${esc(a.due)}</span></div>${u.assign[a.id]?`<span class="tag ok">Done ${u.assign[a.id].score}/${a.n}</span>`:`<button class="btn sm" type="button" data-go="quiz" data-arg="assign:${a.id}">Start</button>`}</div>`).join("")||'<p class="muted">None yet.</p>'}</div>
+ <div class="card"><h2>Past quizzes</h2>${u.quizzes.length?`<div class="scroll"><table><tr><th>Quiz</th><th>Score</th><th>Date</th></tr>${u.quizzes.slice().reverse().map(q=>`<tr><td>${esc(q.title)}</td><td class="n">${q.score} / ${q.n}</td><td>${esc(dayStr(q.ts))}</td></tr>`).join("")}</table></div>`:'<p class="muted">No quizzes taken yet.</p>'}</div></div>`;
+ $("qstart").addEventListener("click",()=>{const v=$("qtopic").value;startQuiz(v==="mix"?"mix":"topic:"+v)});
+}
+function vQuizRun(){
+ const q=quiz,it=q.items[q.i];
+ M().innerHTML=`<p class="crumb">Quizzes › ${esc(q.title)}</p><h1>${esc(q.title)}</h1><p class="lead">Item ${q.i+1} of ${q.items.length} · ${esc(T(it.t).name)} · No hints during a quiz</p>
+ <div class="quizbar"><s style="width:${q.i/q.items.length*100}%"></s></div>
+ <div class="card"><p class="q">${esc(it.q)}</p><form class="answer" id="qform"><input type="text" id="qans" autocomplete="off" placeholder="Type your answer" aria-label="Your answer"><button class="btn" type="submit">${q.i<q.items.length-1?"Next":"Finish quiz"}</button></form><div class="fb" id="qfb">.</div>
+ <div class="foot"><button class="btn line sm" type="button" id="qquit">Leave quiz</button></div></div>`;
+ $("qans").focus();
+ $("qform").addEventListener("submit",e=>{e.preventDefault();const v=$("qans").value;if(!v.trim()){$("qfb").className="fb warn";$("qfb").textContent="Type an answer first, or your best guess.";return}
+  const r=check(it,v);q.answers.push({v,ok:!!(r&&r.ok)});q.i++;if(q.i<q.items.length)vQuizRun();else finishQuiz()});
+ $("qquit").addEventListener("click",()=>{quiz=null;setChat();go("quiz")});
+}
+function finishQuiz(){
+ const q=quiz,u=me(),score=q.answers.filter(a=>a.ok).length;
+ q.items.forEach((it,i)=>u.attempts.push({t:it.t,ok:q.answers[i].ok,hints:0,ts:Date.now(),mode:"quiz"}));
+ u.quizzes.push({title:q.title,score,n:q.items.length,ts:Date.now()});if(q.aid)u.assign[q.aid]={score,ts:Date.now()};save();
+ quiz.active=false;setChat();
+ M().innerHTML=`<p class="crumb">Quizzes › ${esc(q.title)}</p><h1>${score} out of ${q.items.length}</h1><p class="lead">${score===q.items.length?"Perfect score!":score>=q.items.length*.6?"Good work. Review the items you missed below.":"Keep practicing. Open the lesson and try the practice items again."}</p>
+ <div class="card"><div class="scroll"><table><tr><th>#</th><th>Question</th><th>Your answer</th><th>Answer key</th><th>Result</th></tr>${q.items.map((it,i)=>`<tr><td>${i+1}</td><td style="white-space:normal">${esc(it.q)}</td><td>${esc(q.answers[i].v)}</td><td>${esc(answerText(it))}</td><td>${q.answers[i].ok?'<span class="tag ok">Correct</span>':'<span class="tag no">Review</span>'}</td></tr>`).join("")}</table></div>
+ <p class="note">Worked solutions: ${q.items.map((it,i)=>q.answers[i].ok?"":`#${i+1}: ${esc(it.s)}`).filter(Boolean).join(" · ")||"none needed."}</p>
+ <div class="row" style="margin-top:12px"><button class="btn" type="button" data-go="quiz">Back to quizzes</button><button class="btn line" type="button" data-go="progress">See my progress</button></div></div>`;
+ quiz=null;
+}
+function vQuiz(arg){if(arg){const a=arg;st.arg=null;save();startQuiz(a);return}if(quiz&&quiz.active)return vQuizRun();vQuizSetup()}
+function barRows(rows){return rows.map(r=>{const pc=Math.round(r.p*100),col=!r.n?"var(--line)":pc<60?"var(--red)":"var(--green)";return `<div class="bar"><span>${esc(r.name)}</span><div class="track"><div class="fill" style="width:${pc}%;background:${col}"></div></div><em>${r.n?pc+"%":"—"}</em></div>`}).join("")}
+function weekChart(atts){
+ const days=Array.from({length:14},(_,i)=>dayStr(NOW-(13-i)*DAY)),cnt=days.map(d=>atts.filter(a=>dayStr(a.ts)===d).length),ok=days.map(d=>atts.filter(a=>dayStr(a.ts)===d&&a.ok).length),mx=Math.max(4,...cnt);
+ const W=560,H=150,bw=W/14;
+ return `<svg viewBox="0 0 ${W} ${H}" width="100%" height="170" preserveAspectRatio="none" role="img" aria-label="Items practiced per day over the last 14 days">${cnt.map((c,i)=>{const h=c/mx*H,h2=ok[i]/mx*H;return `<rect x="${i*bw+5}" y="${H-h}" width="${bw-10}" height="${h}" rx="3" fill="#d8dee7"/><rect x="${i*bw+5}" y="${H-h2}" width="${bw-10}" height="${h2}" rx="3" fill="#1f7a45"/>`}).join("")}<line x1="0" x2="${W}" y1="${H}" y2="${H}" stroke="#9aa8b8" vector-effect="non-scaling-stroke"/></svg><div class="row" style="justify-content:space-between;font-size:12px" class="muted"><span class="muted">${days[0].slice(5)}</span><span class="muted">Today</span></div><p class="note">Green: correct · Grey: all attempts</p>`;
+}
+function vProgress(){
+ const u=me(),rows=activeTopics().map(t=>{const s=topicStats(u.attempts,t.id);return{name:t.name,p:s.acc,n:s.n,lvl:s.lvl,cls:s.cls,correct:s.correct}});
+ M().innerHTML=`<p class="crumb">My progress</p><h1>My progress</h1><p class="lead">Only you and your teacher can see this, by learner code.</p>
+ <div class="grid2"><div class="card"><h2>Mastery by topic (last 10 tries)</h2>${barRows(rows)}<div class="scroll" style="margin-top:12px"><table><tr><th>Topic</th><th>Tried</th><th>Correct</th><th>Level</th></tr>${rows.map(r=>`<tr><td>${esc(r.name)}</td><td class="n">${r.n}</td><td class="n">${r.correct}</td><td><span class="tag ${r.cls}">${r.lvl}</span></td></tr>`).join("")}</table></div></div>
+ <div class="stack"><div class="card"><h2>Last 14 days</h2>${weekChart(u.attempts)}</div><div class="card"><h2>Badges</h2><div class="badges">${BADGES.map(b=>`<div class="badge${b.test(u)?"":" off"}">${BADGE_SVG}<span>${esc(b.name)}${b.test(u)?"":"<br><span class=muted>Not yet</span>"}</span></div>`).join("")}</div></div></div></div>`;
+}
 
-/* AI reviewer chat */
+/* ---------- teacher views ---------- */
+function classRows(){return ROSTER.map(code=>{const d=learnerData(code),a=d.attempts,c=a.filter(x=>x.ok).length,h=a.reduce((s,x)=>s+(x.hints||0),0);
+ const weak=TOPICS.filter(t=>{const s=topicStats(a,t.id);return s.n&&s.lvl==="Needs review"}).map(t=>t.name);
+ const last=a.length?Math.max(...a.map(x=>x.ts)):0;return{code,n:a.length,c,acc:a.length?c/a.length:0,h,weak,last,assignDone:st.assignments.filter(x=>d.assign[x.id]).length}})}
+function vOverview(){
+ const rows=classRows(),all=rows.flatMap(r=>learnerData(r.code).attempts),act=rows.filter(r=>r.last>NOW-7*DAY).length;
+ const mast=activeTopics().map(t=>{const a=all.filter(x=>x.t===t.id);return{name:t.name,p:a.length?a.filter(x=>x.ok).length/a.length:0,n:a.length}});
+ const weakest=mast.filter(m=>m.n).sort((a,b)=>a.p-b.p)[0],open=st.flags.filter(f=>f.status==="open").length;
+ const stuck=rows.filter(r=>r.n&&r.acc<.6);
+ M().innerHTML=`<p class="crumb">Teacher › Section Sampaguita</p><h1>${weakest?esc(weakest.name)+" is the class’s weakest topic":"Class overview"}</h1><p class="lead">Mathematics 6 · ${ROSTER.length} learners · results from this box, updated as learners practice</p>
+ <div class="stack"><div class="kpis"><div class="kpi"><b>${act} / ${ROSTER.length}</b><span>active in the last 7 days</span></div><div class="kpi"><b>${all.length}</b><span>items attempted</span></div><div class="kpi"><b>${Math.round(all.filter(x=>x.ok).length/Math.max(all.length,1)*100)}%</b><span>answers correct</span></div><div class="kpi"><b>${open}</b><span>replies awaiting review</span></div></div>
+ <div class="grid2"><div class="card"><h2>Mastery by topic</h2>${barRows(mast)}<p class="note">Share of attempts answered correctly. Below 60% is shown in red.</p></div>
+ <div class="stack"><div class="card"><h2>Learners who may need help</h2>${stuck.length?stuck.map(r=>`<div class="row" style="justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line)"><span><b>${esc(r.code)}</b> · ${Math.round(r.acc*100)}% correct</span><button class="btn line sm" type="button" data-go="learner" data-arg="${r.code}">View</button></div>`).join(""):'<p class="muted">Everyone is at 60% or above.</p>'}</div>
+ <div class="card"><h2>Suggested next step</h2><p style="margin:0 0 10px">${weakest?"Reteach <b>"+esc(weakest.name)+"</b> and assign a 5-item check.":"Assign a first quiz."}</p><button class="btn sm" type="button" data-go="assignments">Create an assignment</button></div></div></div>
+ <div class="card"><h2>Class activity, last 14 days</h2>${weekChart(all)}</div></div>`;
+}
+let sortKey="code",sortDir=1;
+function vLearners(){
+ const rows=classRows().sort((a,b)=>{const x=a[sortKey],y=b[sortKey];return(x>y?1:x<y?-1:0)*sortDir});
+ const th=(k,l)=>`<th><button type="button" data-sort="${k}">${l}${sortKey===k?(sortDir>0?" ▲":" ▼"):""}</button></th>`;
+ M().innerHTML=`<p class="crumb">Teacher › Learners</p><h1>Learners</h1><p class="lead">Listed by learner code. The list matching codes to names stays with you, on paper.</p>
+ <div class="card"><div class="scroll"><table><tr>${th("code","Code")}${th("n","Attempts")}${th("acc","Correct")}${th("h","Hints used")}${th("assignDone","Assignments")}${th("last","Last active")}<th>Needs help with</th></tr>
+ ${rows.map(r=>`<tr class="click" data-go="learner" data-arg="${r.code}" tabindex="0"><td><b>${esc(r.code)}</b></td><td class="n">${r.n}</td><td class="n">${r.n?Math.round(r.acc*100)+"%":"—"}</td><td class="n">${r.h}</td><td class="n">${r.assignDone} / ${st.assignments.length}</td><td>${r.last?esc(dayStr(r.last)):"—"}</td><td>${r.weak.length?esc(r.weak.join(", ")):'<span class="muted">On track</span>'}</td></tr>`).join("")}</table></div><p class="note">Select a row to see that learner’s detail.</p></div>`;
+ M().querySelectorAll("[data-sort]").forEach(b=>b.addEventListener("click",e=>{e.stopPropagation();const k=b.dataset.sort;if(sortKey===k)sortDir*=-1;else{sortKey=k;sortDir=k==="code"?1:-1}vLearners()}));
+ M().querySelectorAll("tr.click").forEach(r=>r.addEventListener("keydown",e=>{if(e.key==="Enter")go("learner",r.dataset.arg)}));
+}
+function vLearner(code){
+ if(!ROSTER.includes(code))return vLearners();
+ const d=learnerData(code),rows=TOPICS.map(t=>{const s=topicStats(d.attempts,t.id);return{name:t.name,p:s.acc,n:s.n,lvl:s.lvl,cls:s.cls}});
+ const recent=d.attempts.slice().sort((a,b)=>b.ts-a.ts).slice(0,8);
+ M().innerHTML=`<p class="crumb"><button type="button" data-go="learners">Learners</button> › ${esc(code)}</p><h1>${esc(code)}</h1><p class="lead">${d.attempts.length} attempts · ${d.attempts.length?Math.round(d.attempts.filter(a=>a.ok).length/d.attempts.length*100):0}% correct · ${streakDays(d.attempts)}-day streak</p>
+ <div class="grid2"><div class="card"><h2>Mastery by topic</h2>${barRows(rows)}<div class="row" style="margin-top:8px">${rows.map(r=>r.n?`<span class="tag ${r.cls}">${esc(r.name)}: ${r.lvl}</span>`:"").join("")}</div></div>
+ <div class="stack"><div class="card"><h2>Recent activity</h2>${recent.length?`<div class="scroll"><table><tr><th>Date</th><th>Topic</th><th>Mode</th><th>Hints</th><th>Result</th></tr>${recent.map(a=>`<tr><td>${esc(dayStr(a.ts))}</td><td>${esc(T(a.t).name)}</td><td>${a.mode}</td><td class="n">${a.hints}</td><td>${a.ok?'<span class="tag ok">Correct</span>':'<span class="tag no">Review</span>'}</td></tr>`).join("")}</table></div>`:'<p class="muted">No activity yet.</p>'}</div>
+ <div class="card"><h2>Assignments</h2>${st.assignments.map(a=>`<div class="row" style="justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line)"><span>${esc(a.title)}</span>${d.assign[a.id]?`<span class="tag ok">${d.assign[a.id].score} / ${a.n}</span>`:'<span class="tag warn">Not yet</span>'}</div>`).join("")}</div></div></div>`;
+}
+function vAssignments(){
+ const rows=classRows();
+ M().innerHTML=`<p class="crumb">Teacher › Assignments</p><h1>Assignments</h1><p class="lead">Short quizzes that appear on learners’ Home screens.</p>
+ <div class="grid2"><form class="card" id="aform"><h2>New assignment</h2><div class="stack"><label class="f" for="atitle">Title<input type="text" id="atitle" maxlength="60" placeholder="for example, Fractions check"></label>
+ <label class="f" for="atopic">Topic<select id="atopic">${activeTopics().map(t=>`<option value="${t.id}">${esc(t.name)}</option>`).join("")}</select></label>
+ <div class="row"><label class="f" for="an" style="flex:1">Items<input type="number" id="an" min="3" max="10" value="5"></label><label class="f" for="adue" style="flex:1">Due date<input type="date" id="adue" value="${dayStr(NOW+5*DAY)}"></label></div>
+ <button class="btn" type="submit">Assign to class</button><div class="err" id="aerr"></div></div></form>
+ <div class="card"><h2>Current assignments</h2>${st.assignments.length?st.assignments.map(a=>{const done=rows.filter(r=>learnerData(r.code).assign[a.id]).length;return `<div style="padding:10px 0;border-bottom:1px solid var(--line)"><div class="row" style="justify-content:space-between"><b>${esc(a.title)}</b><button class="btn line sm" type="button" data-del="${a.id}">Remove</button></div><span class="muted" style="font-size:13px">${esc(T(a.topic).name)} · ${a.n} items · due ${esc(a.due)} · ${done} of ${ROSTER.length} done</span><div class="track" style="margin-top:6px"><div class="fill" style="width:${done/ROSTER.length*100}%;background:var(--accent)"></div></div></div>`}).join(""):'<p class="muted">No assignments.</p>'}</div></div>`;
+ $("aform").addEventListener("submit",e=>{e.preventDefault();const title=$("atitle").value.trim(),n=Math.max(3,Math.min(10,+$("an").value||5));if(!title){$("aerr").textContent="Give the assignment a title.";return}
+  st.assignments.push({id:"a"+Date.now(),title,topic:$("atopic").value,n,due:$("adue").value||dayStr(NOW+5*DAY),created:Date.now()});save();vAssignments()});
+ M().querySelectorAll("[data-del]").forEach(b=>b.addEventListener("click",()=>{st.assignments=st.assignments.filter(a=>a.id!==b.dataset.del);save();vAssignments()}));
+}
+function vFlags(){
+ const open=st.flags.filter(f=>f.status==="open"),done=st.flags.filter(f=>f.status!=="open");
+ const item=f=>`<div class="card" style="margin-bottom:12px"><div class="row" style="justify-content:space-between"><span><b>${esc(f.code)}</b> · ${esc(dayStr(f.ts))}</span><span class="tag ${f.status==="open"?"warn":f.status==="ok"?"ok":"no"}">${f.status==="open"?"Awaiting review":f.status==="ok"?"Reply approved":"Reply corrected"}</span></div>
+ <p style="margin:10px 0 4px"><b>Learner asked:</b> ${esc(f.q)}</p><p style="margin:0 0 10px"><b>Reviewer replied:</b> ${esc(f.a)}</p>
+ ${f.status==="open"?`<label class="f" for="note-${f.id}">Teacher note to the learner (optional)<textarea id="note-${f.id}" rows="2"></textarea></label><div class="row" style="margin-top:10px"><button class="btn sm" type="button" data-fl="${f.id}" data-s="ok">Reply is correct</button><button class="btn danger sm" type="button" data-fl="${f.id}" data-s="fix">Reply needs correcting</button></div>`:f.note?`<p class="note">Your note: ${esc(f.note)}</p>`:""}</div>`;
+ M().innerHTML=`<p class="crumb">Teacher › Flagged replies</p><h1>Flagged replies</h1><p class="lead">Reviewer replies that learners flagged. Checking them keeps the AI safe and the content pack accurate.</p>
+ <h2>Awaiting review (${open.length})</h2>${open.map(item).join("")||'<p class="muted">Nothing to review.</p>'}<h2 style="margin-top:20px">Reviewed</h2>${done.slice().reverse().map(item).join("")||'<p class="muted">None yet.</p>'}`;
+ M().querySelectorAll("[data-fl]").forEach(b=>b.addEventListener("click",()=>{const f=st.flags.find(x=>x.id===b.dataset.fl);f.status=b.dataset.s;f.note=($("note-"+f.id)||{}).value||"";save();renderNav();vFlags()}));
+}
+function vContent(){
+ M().innerHTML=`<p class="crumb">Teacher › Content and settings</p><h1>Content and settings</h1><p class="lead">You decide what the reviewer may use and how it speaks.</p>
+ <div class="grid2"><div class="card"><h2>Content pack: Mathematics 6</h2><div class="scroll"><table><tr><th>Topic</th><th>Quarter</th><th>Status</th><th>Visible</th></tr>${TOPICS.map(t=>`<tr><td>${esc(t.name)}</td><td>${t.q}</td><td><span class="tag ok">Teacher-approved</span></td><td><input type="checkbox" data-top="${t.id}" aria-label="Show ${esc(t.name)} to learners" ${st.settings.topicsOn[t.id]?"checked":""}></td></tr>`).join("")}</table></div><p class="note">Hidden topics disappear from lessons, practice, quizzes and the reviewer’s sources.</p></div>
+ <div class="stack"><div class="card"><h2>Reviewer settings</h2>
+ <label class="row" style="justify-content:space-between"><span><b>Taglish hints</b><br><span class="muted" style="font-size:13px">Hints use simple Taglish phrasing (change request CR-03)</span></span><input type="checkbox" id="s-tl" ${st.settings.taglish?"checked":""}></label><hr style="border:0;border-top:1px solid var(--line);margin:12px 0">
+ <label class="row" style="justify-content:space-between"><span><b>AI reviewer chat</b><br><span class="muted" style="font-size:13px">Turn off to use practice and quizzes without the chat</span></span><input type="checkbox" id="s-rv" ${st.settings.reviewerOn?"checked":""}></label>
+ <div class="toast" id="stoast" aria-live="polite"></div></div>
+ <div class="card"><h2>Rules the reviewer always follows</h2><ul style="margin:0;padding-left:20px;font-size:14px"><li>Hint before any worked solution</li><li>Answers only from the approved lessons; declines other questions</li><li>Never grades or ranks learners (DepEd Order No. 003, s. 2026)</li><li>Used during teacher-directed sessions (DepEd Order No. 006, s. 2026)</li></ul></div></div></div>`;
+ M().querySelectorAll("[data-top]").forEach(c=>c.addEventListener("change",()=>{if(!c.checked&&activeTopics().length<=1){c.checked=true;$("stoast").textContent="At least one topic must stay visible.";return}st.settings.topicsOn[c.dataset.top]=c.checked?1:0;save();$("stoast").textContent="Saved. Learners see the change right away."}));
+ $("s-tl").addEventListener("change",e=>{st.settings.taglish=e.target.checked;save();$("stoast").textContent=e.target.checked?"Taglish hints turned on.":"Taglish hints turned off."});
+ $("s-rv").addEventListener("change",e=>{st.settings.reviewerOn=e.target.checked;save();$("stoast").textContent=e.target.checked?"AI reviewer chat turned on.":"AI reviewer chat turned off."});
+}
+let devTimer=null,devices=0;
+function vBox(){
+ const rows=classRows(),all=rows.flatMap(r=>learnerData(r.code).attempts);
+ const csv="topic,attempts,correct,percent_correct\n"+TOPICS.map(t=>{const a=all.filter(x=>x.t===t.id),c=a.filter(x=>x.ok).length;return `${t.name},${a.length},${c},${a.length?Math.round(c/a.length*100):0}`}).join("\n");
+ devices=devices||ri(18,24);
+ M().innerHTML=`<p class="crumb">Teacher › Box status</p><h1>Box status</h1><p class="lead">The classroom server that runs everything, with no internet.</p>
+ <div class="grid3"><div class="card"><h2>Network</h2><div class="stat"><span>Wi-Fi name</span><b>KaAral-Box</b></div><div class="stat"><span>Devices connected</span><b id="devs">${devices} / 30</b></div><div class="meter"><s id="devbar" style="width:${devices/30*100}%"></s></div><div class="stat"><span>Internet</span><b>Not needed</b></div></div>
+ <div class="card"><h2>AI reviewer</h2><div class="stat"><span>Model</span><b>3B, 4-bit, offline</b></div><div class="stat"><span>Median answer</span><b>8 s</b></div><div class="stat"><span>Grounded answers (last test)</span><b>92%</b></div><div class="stat"><span>Hint-first (last test)</span><b>50 / 50</b></div></div>
+ <div class="card"><h2>Power and storage</h2><div class="stat"><span>Power</span><b>Mains · battery 100%</b></div><div class="stat"><span>Battery backup</span><b>about 4.5 h</b></div><div class="stat"><span>Storage used</span><b>41 of 256 GB</b></div><div class="meter"><s style="width:16%"></s></div></div></div>
+ <div class="grid2" style="margin-top:16px"><div class="card"><h2>Sync</h2><p style="margin:0 0 10px">Content updates come in, and anonymized class totals go out, by USB drive or whenever a signal is available.</p><div class="stat"><span>Last sync</span><b id="lastsync">${esc(new Date(st.lastSync).toLocaleString("en-PH"))}</b></div><div class="stat"><span>Content pack version</span><b>Math 6 · v1.3</b></div>
+ <button class="btn" type="button" id="sync" style="margin-top:10px">Sync now by USB</button><div class="meter" id="syncm" hidden><s id="syncbar" style="width:0%"></s></div><div class="toast" id="synctoast" aria-live="polite"></div></div>
+ <div class="card"><h2>Anonymized class report</h2><p style="margin:0 0 10px">Topic totals only, with no learner codes, for the school or division.</p><textarea class="csv" id="csv" readonly aria-label="Anonymized report as CSV">${esc(csv)}</textarea><div class="row" style="margin-top:10px"><button class="btn line sm" type="button" id="copy">Copy report</button><button class="btn danger sm" type="button" id="wipe">Delete all practice data</button></div><div class="toast" id="rtoast" aria-live="polite"></div></div></div>`;
+ clearInterval(devTimer);devTimer=setInterval(()=>{if(st.view!=="box"||!$("devs")){clearInterval(devTimer);return}devices=Math.max(12,Math.min(30,devices+ri(-1,1)));$("devs").textContent=devices+" / 30";$("devbar").style.width=devices/30*100+"%"},3000);
+ $("sync").addEventListener("click",()=>{const b=$("sync");b.disabled=true;$("syncm").hidden=false;let p=0;const steps=["Reading USB drive…","Checking content pack signature…","Exporting anonymized totals…","Done."];
+  const tick=setInterval(()=>{p+=25;$("syncbar").style.width=p+"%";$("synctoast").textContent=steps[p/25-1]||"";if(p>=100){clearInterval(tick);st.lastSync=Date.now();save();if($("lastsync"))$("lastsync").textContent=new Date(st.lastSync).toLocaleString("en-PH");$("synctoast").textContent="Sync complete. Content pack is up to date.";b.disabled=false}},700)});
+ $("copy").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(csv);$("rtoast").textContent="Report copied."}catch(e){$("csv").select();$("rtoast").textContent="Select-all done. Copy with your keyboard."}});
+ let armed=false;$("wipe").addEventListener("click",()=>{if(!armed){armed=true;$("wipe").textContent="Click again to confirm";setTimeout(()=>{armed=false;if($("wipe"))$("wipe").textContent="Delete all practice data"},4000);return}
+  st.users={};st.flags=st.flags.filter(f=>f.code!=="G6-A-07");save();$("rtoast").textContent="Practice data saved on this device was deleted.";armed=false;$("wipe").textContent="Delete all practice data"});
+}
+
+/* ---------- AI reviewer ---------- */
+const SCRIPTS=[
+ {title:"Stuck on adding fractions",turns:[["me","How do I add 1/2 and 1/3? I got 2/5."],["ai","Good try! Adding the tops and the bottoms (1 + 1 and 2 + 3) is a common mix-up. We can only add fractions when they have the same denominator.\n\nWhat is the smallest number that both 2 and 3 divide into evenly?","Lesson: Fractions · Quarter 1"],["me","6?"],["ai","Yes, 6 is the least common denominator. Now rewrite each fraction with 6 as the denominator:\n1/2 = ?/6 and 1/3 = ?/6","Lesson: Fractions · Quarter 1"],["me","3/6 and 2/6"],["ai","Correct! Now add only the numerators and keep the denominator. What do you get?","Lesson: Fractions · Quarter 1"],["me","5/6!"],["ai","That’s right: 1/2 + 1/3 = 5/6. You found it yourself. Try a new Fractions question next; it uses the same steps.","Lesson: Fractions · Quarter 1"]]},
+ {title:"Learner asks for the answer",turns:[["me","Just give me the answer to 25% of 80 please"],["ai","I can’t give the final answer, but I can help you get there quickly.\n\nPercent means “out of 100,” so 25% = 25/100. Can you simplify 25/100 into a smaller fraction?","Reviewer rule: hints before answers"],["me","1/4"],["ai","Exactly. So 25% of 80 is the same as 1/4 of 80. What is 80 divided by 4?","Lesson: Percent · Quarter 2"],["me","20"],["ai","Correct, 25% of 80 = 20. Shortcut: 25% is one fourth, 50% is one half, and 10% means divide by 10.","Lesson: Percent · Quarter 2"]]},
+ {title:"Taglish hints (teacher setting on)",turns:[["me","Paano po mag-divide ng decimal? 4.8 ÷ 0.6"],["ai","Sige, step by step tayo.\n\nUna, gawin nating whole number ang divisor. Ilipat ang decimal point ng 0.6 isang place pakanan para maging 6. Gawin din ito sa 4.8.\n\nAno ang magiging bagong problem?","Lesson: Decimals · Taglish hints on"],["me","48 ÷ 6"],["ai","Tama! Ilang 6 ang kasya sa 48?","Lesson: Decimals · Taglish hints on"],["me","8 po"],["ai","Correct! 4.8 ÷ 0.6 = 8. Tandaan: kung ano ang ginawa mo sa divisor, gawin mo rin sa dividend.","Lesson: Decimals · Taglish hints on"]]},
+ {title:"Off-topic question",turns:[["me","Who won the NBA finals?"],["ai","That isn’t in the Grade 6 Mathematics lessons on this box, so I can’t answer it. I can only help with lessons your teacher has approved.\n\nWant to try a sports math problem instead? A team made 12 of 18 shots. What is the ratio of shots made to shots taken, in lowest terms?","Outside the lessons · redirected"],["me","12:18 = 2:3"],["ai","Correct! You divided both terms by their GCF, 6. That’s the same skill as the Ratio and Proportion lesson.","Lesson: Ratio and Proportion · Quarter 2"]]},
+ {title:"Word problem: rice for a party",turns:[["me","2 cups of rice feed 5 people. How many cups for 15 people? I don’t know where to start"],["ai","Let’s set it up as a proportion. Cups go with people, so:\n2 cups / 5 people = ? cups / 15 people\n\nHow many times bigger is 15 than 5?","Lesson: Ratio and Proportion · Quarter 2"],["me","3 times"],["ai","Right. If the number of people is 3 times bigger, the rice must also be 3 times bigger. So how many cups is that?","Lesson: Ratio and Proportion · Quarter 2"],["me","6 cups"],["ai","Correct, 6 cups for 15 people. Check: 2/5 and 6/15 are equal because 2 × 15 = 30 and 5 × 6 = 30.","Lesson: Ratio and Proportion · Quarter 2"]]}
+];
+const BANK=[
+ {k:["gemdas","pemdas"],t:"GEMDAS tells you the order to solve a problem:\nG – Grouping symbols ( )\nE – Exponents\nMD – Multiplication and Division, left to right\nAS – Addition and Subtraction, left to right\n\nTry it: in 8 + 4 × 3, which operation do you do first?",tid:"oo"},
+ {k:["circumference"],t:"Circumference is the distance around a circle.\nC = π × d, where d is the diameter and π ≈ 3.14.\nIf you only know the radius, double it first.\n\nWhat is the diameter in your problem?",tid:"ge"},
+ {all:1,k:["area","triangle"],t:"Area of a triangle = (base × height) ÷ 2.\nWe divide by 2 because a triangle is half of a rectangle with the same base and height.\n\nWhich numbers are the base and the height?",tid:"ge"},
+ {k:["volume"],t:"Volume of a rectangular prism = length × width × height, in cubic units like cm³.\n\nMultiply two of the measurements first. What do you get?",tid:"ge"},
+ {k:["discount","sale"],t:"To find a sale price:\n1. Find the discount: percent × original price.\n2. Subtract the discount from the original price.\n\nWhat is the discount amount in your problem?",tid:"pe"},
+ {k:["ratio"],t:"To write a ratio in lowest terms, divide both terms by their greatest common factor (GCF).\nExample: 8 : 12 → GCF is 4 → 2 : 3.\n\nWhat is the GCF of your two numbers?",tid:"ra"},
+ {all:1,k:["multiply","decimal"],t:"To multiply decimals:\n1. Multiply as if there were no decimal points.\n2. Count the decimal places in both numbers.\n3. Put that many decimal places in the answer.\n\nHow many decimal places do your numbers have together?",tid:"de"},
+ {all:1,k:["divide","decimal"],t:"To divide by a decimal, move the decimal point in the divisor until it is a whole number, then move the point in the dividend the same number of places.\n\nHow many places do you need to move it?",tid:"de"},
+ {all:1,k:["add","fraction"],t:"To add fractions with different denominators:\n1. Find the least common denominator (LCD).\n2. Rewrite each fraction using the LCD.\n3. Add the numerators and keep the denominator.\n\nWhat are the denominators in your problem?",tid:"fr"},
+ {k:["who are you","what are you","ano ka"],t:"I’m the KaAral AI Reviewer. I run on this classroom box without internet and use only the Grade 6 Mathematics lessons your teacher approved. I give hints and explanations so you can solve problems yourself. I never give grades."},
+ {k:["my data","privacy","who can see"],t:"Your answers and questions are saved only on this classroom box, under your learner code, not your name. Only your teacher can see them, and they are deleted at the end of the school year. Tap “Privacy” at the top to read the full notice."}
+];
 const BOT='<div class="mini"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="5" width="14" height="11" rx="3" fill="#f2b705"/><circle cx="7.5" cy="10.5" r="1.4" fill="#12355b"/><circle cx="12.5" cy="10.5" r="1.4" fill="#12355b"/></svg></div>';
-const chat=$("chat");
-let run=0,busy=false;
+const chat=$("chat");let run=0,busy=false,lastQ="";
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
-const scroll=()=>{chat.scrollTop=chat.scrollHeight};
+const scrollChat=()=>{chat.scrollTop=chat.scrollHeight};
 function setBusy(b){busy=b;$("send").disabled=b;$("ask").disabled=b;$("script").disabled=b;$("play").textContent=b?"Stop":"Play";document.querySelectorAll("#chips button").forEach(x=>x.disabled=b)}
-function addMe(t){chat.insertAdjacentHTML("beforeend",'<div class="row me"><div class="msg">'+esc(t)+'</div></div>');scroll()}
+function addMe(t){chat.insertAdjacentHTML("beforeend",'<div class="crow me"><div class="msg">'+esc(t)+'</div></div>');scrollChat()}
 async function addAI(t,src,id){
- chat.insertAdjacentHTML("beforeend",'<div class="row ai">'+BOT+'<div class="msg"><span class="typing" aria-label="Reviewer is typing"><i></i><i></i><i></i></span></div></div>');
- const m=chat.lastElementChild.querySelector(".msg");scroll();
+ chat.insertAdjacentHTML("beforeend",'<div class="crow ai">'+BOT+'<div class="msg"><span class="typing" aria-label="Reviewer is typing"><i></i><i></i><i></i></span></div></div>');
+ const m=chat.lastElementChild.querySelector(".msg");scrollChat();
  await wait(Math.min(1400,500+t.length*4));if(id!==run)return;
  m.textContent="";const words=t.split(/(\s+)/);let out="";
- for(const w of words){out+=w;m.textContent=out;scroll();if(w.trim())await wait(22);if(id!==run){m.textContent=t;break}}
- m.insertAdjacentHTML("beforeend",'<small><span class="src">'+esc(src)+'</span><button class="flag" type="button" data-q="'+esc(lastQ)+'" data-a="'+esc(t)+'">Flag for teacher</button></small>');scroll();
+ for(const w of words){out+=w;m.textContent=out;scrollChat();if(w.trim())await wait(22);if(id!==run){m.textContent=t;break}}
+ m.insertAdjacentHTML("beforeend",'<small><span>'+esc(src)+'</span><button class="flag" type="button" data-q="'+esc(lastQ)+'" data-a="'+esc(t)+'">Flag for teacher</button></small>');scrollChat();
 }
-let lastQ="";
 function answer(q){
- const t=q.toLowerCase();
- if(/\b(answer|sagot)\b|solve it for me|just tell|just give/.test(t))return{t:"I can't give the final answer, but I can help you get there. Tell me which step you are stuck on, or open Hint 1 on the left.",src:"Reviewer rule: hints before answers"};
- let best=null,sc=0;BANK.forEach(b=>{const s=b.k.filter(k=>t.includes(k)).length;if(b.all&&s<b.k.length)return;if(s>sc){sc=s;best=b}});
- if(best)return best;
- let l=null,ls=0;T.forEach(x=>{const s=x.k.filter(k=>t.includes(k)).length+(t.includes(x.name.toLowerCase().split(" ")[0])?2:0);if(s>ls){ls=s;l=x}});
- if(l)return{t:l.lesson+"\n\nWhich part of your problem should we start with?",src:"Lesson: "+l.name};
- return{t:"That isn't in the Grade 6 Mathematics lessons on this box, so I can't answer it. You can ask me about fractions, decimals, ratio and proportion, percent, geometry and measurement, or order of operations.",src:"Outside the lessons"};
+ const t=q.toLowerCase(),on=st.settings.topicsOn;
+ if(/\b(answer|sagot)\b|solve it for me|just tell|just give/.test(t))return{t:"I can’t give the final answer, but I can help you get there. Tell me which step you’re stuck on, or open Hint 1 in Practice.",src:"Reviewer rule: hints before answers"};
+ let best=null,sc=0;BANK.forEach(b=>{if(b.tid&&!on[b.tid])return;const s=b.k.filter(k=>t.includes(k)).length;if(b.all&&s<b.k.length)return;if(s>sc){sc=s;best=b}});
+ if(best)return{t:best.t,src:best.tid?"Lesson: "+T(best.tid).name+" · "+T(best.tid).q:"About the reviewer"};
+ let l=null,ls=0;activeTopics().forEach(x=>{const s=x.k.filter(k=>t.includes(k)).length+(t.includes(x.name.toLowerCase().split(" ")[0])?2:0);if(s>ls){ls=s;l=x}});
+ if(l)return{t:l.tip+"\n\nWhich part of your problem should we start with?",src:"Lesson: "+l.name+" · "+l.q};
+ return{t:"That isn’t in the Grade 6 Mathematics lessons on this box, so I can’t answer it. You can ask me about "+activeTopics().map(x=>x.name.toLowerCase()).join(", ")+".",src:"Outside the lessons"};
 }
-async function ask(q){
- const id=++run;setBusy(true);lastQ=q;addMe(q);const r=answer(q);await addAI(r.t,r.src,id);if(id===run)setBusy(false);
+function itemHelp(){
+ const tid=st.arg,c=me().cur[tid];if(!c)return null;const it=c.it,t=T(tid),hs=st.settings.taglish?it.tl:it.h;
+ if(c.res==="ok")return{q:"Can you explain the question I just answered?",t:"You got it! Here’s the full reasoning so you can do it again:\n"+it.s+"\n\nTry a new question to make sure the steps stick.",src:"Lesson: "+t.name+" · "+t.q};
+ const n=Math.min(c.op,2);
+ return{q:"Help me with this question: "+it.q,t:(n===0?"Let’s start with the first step. ":"You’ve opened "+c.op+" hint"+(c.op>1?"s":"")+". Here’s the next step: ")+hs[n]+"\n\nTry that step, then type your answer on the left.",src:"Lesson: "+t.name+" · hint "+(n+1)+" of 3"};
 }
-async function play(s){
- const id=++run;setBusy(true);chat.innerHTML="";
- chat.insertAdjacentHTML("beforeend",'<div class="sysnote">Demo conversation: '+esc(s.title)+'</div>');
- for(const [who,t,src] of s.turns){
-  if(id!==run)return;
-  if(who==="me"){await wait(700);if(id!==run)return;lastQ=t;addMe(t)}
-  else{await addAI(t,src,id)}
- }
- if(id===run)setBusy(false);
-}
-function greet(){chat.innerHTML="";chat.insertAdjacentHTML("beforeend",'<div class="row ai">'+BOT+'<div class="msg">Good day! I\'m your KaAral AI Reviewer. Ask me about any Grade 6 Mathematics topic and I\'ll guide you step by step. I give hints and explanations, not final answers.<small><span class="src">KaAral AI Reviewer</span></small></div></div>')}
+async function ask(q,pre){const id=++run;setBusy(true);lastQ=q;addMe(q);const r=pre||answer(q);await addAI(r.t,r.src,id);if(id===run)setBusy(false)}
+async function play(s){const id=++run;setBusy(true);chat.innerHTML="";chat.insertAdjacentHTML("beforeend",'<div class="sysnote">Demo conversation: '+esc(s.title)+'</div>');
+ for(const [who,t,src] of s.turns){if(id!==run)return;if(who==="me"){await wait(700);if(id!==run)return;lastQ=t;addMe(t)}else await addAI(t,src,id)}if(id===run)setBusy(false)}
+function greet(){chat.innerHTML='<div class="crow ai">'+BOT+'<div class="msg">Good day! I’m your KaAral AI Reviewer. Ask me about any Grade 6 Mathematics lesson and I’ll guide you step by step. I give hints and explanations, not final answers.<small><span>KaAral AI Reviewer</span></small></div></div>'}
 $("script").innerHTML=SCRIPTS.map((s,i)=>'<option value="'+i+'">'+esc(s.title)+'</option>').join("");
 $("play").addEventListener("click",()=>{if(busy){run++;setBusy(false);return}play(SCRIPTS[+$("script").value])});
 $("clear").addEventListener("click",()=>{run++;setBusy(false);greet()});
 $("ask-form").addEventListener("submit",e=>{e.preventDefault();const q=$("ask").value.trim();if(!q||busy)return;$("ask").value="";ask(q)});
 const CHIPS=["How do I add fractions?","What is GEMDAS?","How do I find a discount?","What is the formula for circumference?","Just tell me the answer","Who can see my data?"];
-$("chips").innerHTML=CHIPS.map(c=>'<button type="button">'+esc(c)+'</button>').join("");
-$("chips").addEventListener("click",e=>{const b=e.target.closest("button");if(b&&!busy)ask(b.textContent)});
-chat.addEventListener("click",e=>{const b=e.target.closest(".flag");if(!b||b.disabled)return;st.flags.push({q:b.dataset.q,a:b.dataset.a});save();b.textContent="Flagged for teacher";b.disabled=true;});
-greet();
+function refreshChips(){const ctx=st.role==="learner"&&st.view==="practice";$("chips").innerHTML=(ctx?'<button type="button" class="ctx" data-ctx="1">Help with this question</button>':"")+CHIPS.map(c=>'<button type="button">'+esc(c)+'</button>').join("");if(busy)setBusy(true)}
+$("chips").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||busy)return;if(b.dataset.ctx){const h=itemHelp();if(h)ask(h.q,h);return}ask(b.textContent)});
+chat.addEventListener("click",e=>{const b=e.target.closest(".flag");if(!b||b.disabled)return;st.flags.push({id:"f"+Date.now(),code:st.code,q:b.dataset.q,a:b.dataset.a,ts:Date.now(),status:"open",note:""});save();b.textContent="Flagged for teacher";b.disabled=true});
+function setChat(){const inQuiz=!!(quiz&&quiz.active);const showCol=st.role==="learner"&&st.settings.reviewerOn;$("chatcol").hidden=!showCol;$("shell").classList.toggle("nochat",!showCol);$("chatlive").style.display=inQuiz?"none":"flex";$("chatpaused").hidden=!inQuiz;if(inQuiz){run++;setBusy(false)}}
 
-/* teacher view */
-const diff={fr:.72,de:.8,ra:.48,pe:.62,ge:.7,oo:.76};
-let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
-const sample=["G6-A-01","G6-A-02","G6-A-03","G6-A-04","G6-A-05","G6-A-06","G6-A-08","G6-A-09"].map((code,n)=>{const res={},skill=.85+n%4*.08;let h=0;
- T.forEach((t,ti)=>t.items.forEach((_,i)=>{if(rnd()<.85){const ok=rnd()<diff[t.id]*skill+.08;res[key(ti,i)]=ok?1:0;if(!ok||rnd()<.3)h+=1+Math.floor(rnd()*2)}}));return{code,res,hints:h}});
-const sampleFlags=[{q:"Is 0.5 the same as 1/2?",a:"Yes. 0.5 means 5 tenths, and 5/10 simplifies to 1/2.",code:"G6-A-04"}];
-
-function teacher(){
- const all=sample.slice();
- if(Object.keys(st.res).length)all.push({code:"G6-A-07",res:st.res,hints:st.hints,you:1});
- const f=st.tf===undefined?-1:st.tf;
- const inT=k=>f<0||k.startsWith(T[f].id);
- const mast=T.map((t,ti)=>{let n=0,c=0;all.forEach(l=>t.items.forEach((_,i)=>{const r=l.res[key(ti,i)];if(r!==undefined){n++;if(r===1)c++}}));return{name:t.name,p:n?c/n:0,ti}}).sort((a,b)=>a.p-b.p);
- $("t-title").textContent=f<0?mast[0].name+" is the class's weakest topic":T[f].name+": "+Math.round(mast.find(m=>m.ti===f).p*100)+"% mastery";
- $("t-lead").textContent="Section Sampaguita · Mathematics 6 · "+(f<0?"all topics":T[f].name)+" · results from this box, updated as learners practice";
- let att=0,cor=0;all.forEach(l=>Object.entries(l.res).forEach(([k,r])=>{if(inT(k)){att++;if(r===1)cor++}}));
- const flags=sampleFlags.concat(st.flags.map(x=>Object.assign({code:"G6-A-07"},x)));
- $("kpis").innerHTML=[[all.length,"learners active"],[att,"items attempted"],[Math.round(cor/Math.max(att,1)*100)+"%","answers correct"],[flags.length,"replies flagged"]].map(k=>'<div class="kpi"><b>'+k[0]+'</b><span>'+k[1]+'</span></div>').join("");
- $("bars").innerHTML=mast.slice().sort((a,b)=>a.ti-b.ti).map(m=>{const pc=Math.round(m.p*100),col=pc<60?"var(--red)":"var(--green)";return '<div class="bar"'+(f>=0&&m.ti!==f?' style="opacity:.4"':'')+'><span>'+esc(m.name)+'</span><div class="track"><div class="fill" style="width:'+pc+'%;background:'+col+'"></div></div><em>'+pc+'%</em></div>'}).join("");
- $("tbl-h").textContent="Learners"+(f<0?"":" · "+T[f].name);
- $("rows").innerHTML=all.map(l=>{let a=0,c=0;const weak=[];T.forEach((t,ti)=>{let w=0;t.items.forEach((_,i)=>{const k=key(ti,i),r=l.res[k];if(r!==undefined&&inT(k)){a++;if(r===1)c++;else w++}});if(w&&(f<0||f===ti))weak.push(t.name)});
-  return '<tr><td>'+esc(l.code)+(l.you?" (you)":"")+'</td><td class="n">'+c+" / "+a+'</td><td class="n">'+l.hints+'</td><td>'+(weak.length?esc(weak.join(", ")):"On track")+'</td></tr>'}).join("");
- $("flags").innerHTML=flags.map(x=>'<p><b>'+esc(x.code)+' asked:</b> '+esc(x.q)+'<br><b>Reviewer:</b> '+esc(x.a)+'</p>').join("");
+/* ---------- render ---------- */
+function render(){
+ renderNav();setChat();clearInterval(devTimer);
+ const v=st.view,a=st.arg;
+ if(st.role==="learner"){({home:vHome,topics:vTopics,lesson:()=>vLesson(a),practice:()=>vPractice(a),quiz:()=>vQuiz(a),progress:vProgress}[v]||vHome)()}
+ else{({overview:vOverview,learners:vLearners,learner:()=>vLearner(a),assignments:vAssignments,flags:vFlags,content:vContent,box:vBox}[v]||vOverview)()}
+ refreshChips();M().scrollTop=0;
 }
-function toast(t){$("toast").textContent=t;setTimeout(()=>{if($("toast").textContent===t)$("toast").textContent=""},4000)}
-$("export").addEventListener("click",()=>toast("Anonymized class report prepared: topic totals only, no learner codes."));
-let armed=false;
-$("reset").addEventListener("click",()=>{
- if(!armed){armed=true;$("reset").textContent="Click again to confirm delete";setTimeout(()=>{armed=false;$("reset").textContent="Delete all practice data"},4000);return}
- armed=false;$("reset").textContent="Delete all practice data";
- st={topic:0,item:{},res:{},hints:0,opened:{},flags:[],ack:true,tf:st.tf};tab=0;save();renderTopics();teacher();toast("All practice data on this device was deleted.");
-});
-function show(v){view=v;$("learner").hidden=v!=="learner";$("teacher").hidden=v!=="teacher";$("chatcol").hidden=v!=="learner";$("shell").classList.toggle("t",v==="teacher");
- $("tab-learner").setAttribute("aria-pressed",v==="learner");$("tab-teacher").setAttribute("aria-pressed",v==="teacher");renderTopics();if(v==="teacher")teacher();else render();}
-$("tab-learner").addEventListener("click",()=>show("learner"));
-$("tab-teacher").addEventListener("click",()=>show("teacher"));
-tab=st.opened[key(st.topic,cur())]||0;
-renderTopics();render();
-if(!st.ack)openPriv();
+function boot(){
+ const on=!!st.role;$("signin").hidden=on;$("shell").hidden=!on;$("mobnav").hidden=!on;$("who").hidden=!on;$("signout").hidden=!on;
+ if(on){$("who-label").textContent=st.role==="teacher"?"Signed in as":"Learner";$("who-code").textContent=st.code;greet();render()}
+ else{setRole("learner");if(!st.ack)openPriv()}
+}
+boot();
 }
 </script>
 
