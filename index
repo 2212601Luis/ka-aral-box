@@ -1,0 +1,589 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>KaAral Box MVP</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a school learning management system used daily by Grade 6 learners and their teacher
+   IDEA an official school LMS: fixed app shell, subject sidebar, exercise workspace, AI reviewer panel, privacy notice like a school form
+   PICTURE the exercise workspace itself, with topic list and the AI reviewer conversation fixed beside it
+   COLOUR white panels on #eef1f5, navy #12355b app bar, school gold #f2b705 accent, green/red for results
+   TYPE Public Sans throughout, 600-700 for headings
+   LAYOUT laptop: app bar + three fixed columns (topics | exercise | reviewer), each scrolls inside itself; phone: topic strip, exercise, reviewer stacked */
+:root{color-scheme:light dark;
+--bg:light-dark(#eef1f5,#0f141b);--panel:light-dark(#ffffff,#18202a);--line:light-dark(#d8dee7,#2a3542);--ink:light-dark(#16202b,#e6ebf1);--soft:light-dark(#5a6878,#9aa8b8);
+--navy:#12355b;--navy2:#0d2846;--gold:#f2b705;--goldink:#2b2000;--accent:light-dark(#1d5fa8,#7fb3ee);--accentbg:light-dark(#e8f0fa,#1c2c40);
+--green:light-dark(#1f7a45,#6fcf97);--greenbg:light-dark(#e7f4ec,#16301f);--red:light-dark(#b3261e,#ff8a80);--redbg:light-dark(#fbeaea,#3a1d1b);--hint:light-dark(#fff8e1,#2c2614)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Public Sans",system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.appbar{flex:0 0 auto;background:var(--navy);color:#fff;display:flex;align-items:center;gap:14px;padding:10px max(20px,env(safe-area-inset-right,0px)) 10px max(20px,env(safe-area-inset-left,0px));margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(10px + env(safe-area-inset-top,0px));border-bottom:4px solid var(--gold)}
+.logo{width:34px;height:34px;flex:0 0 34px}
+.brand b{display:block;font-size:17px;letter-spacing:.2px}
+.brand span{font-size:12px;opacity:.8}
+.spacer{flex:1}
+.net{font-size:12px;display:flex;align-items:center;gap:6px;opacity:.9;white-space:nowrap}
+.net i{width:8px;height:8px;border-radius:50%;background:#4ade80;display:inline-block}
+.privbtn{border:1px solid rgba(255,255,255,.35);background:none;color:#fff;border-radius:8px;padding:6px 12px;font-size:13px;font-weight:600;display:flex;gap:6px;align-items:center;white-space:nowrap}
+.privbtn svg{width:14px;height:14px}
+.seg{display:flex;background:var(--navy2);border-radius:8px;padding:3px}
+.seg button{border:0;background:none;color:#cfdbea;padding:6px 14px;border-radius:6px;font-weight:600;font-size:14px}
+.seg button[aria-pressed=true]{background:#fff;color:var(--navy)}
+.shell{flex:1 1 auto;display:grid;grid-template-columns:250px minmax(0,1fr) 380px;min-height:0}
+.shell.t{grid-template-columns:250px minmax(0,1fr)}
+.side{background:var(--panel);border-right:1px solid var(--line);overflow:auto;padding:18px 12px;display:flex;flex-direction:column}
+.side h2{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--soft);margin:0 8px 8px;font-weight:700}
+.subject{margin:0 8px 16px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;font-size:13px}
+.subject b{display:block;font-size:14px}
+.topics{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.topics button{width:100%;text-align:left;border:0;background:none;border-radius:8px;padding:9px 10px;display:grid;grid-template-columns:1fr auto;gap:2px 8px;align-items:center}
+.topics button:hover{background:var(--accentbg)}
+.topics button[aria-current=true]{background:var(--accentbg);box-shadow:inset 3px 0 0 var(--accent)}
+.topics .nm{font-weight:600;font-size:14px}
+.topics .ct{font-size:12px;color:var(--soft);font-variant-numeric:tabular-nums}
+.topics .pb{grid-column:1/-1;height:4px;background:var(--line);border-radius:2px;overflow:hidden}
+.topics .pb s{display:block;height:100%;background:var(--green)}
+.sidefoot{margin:auto 8px 0;padding-top:16px;font-size:12px;color:var(--soft)}
+.sidefoot button{border:0;background:none;padding:0;color:var(--accent);text-decoration:underline;font-size:12px}
+.main{overflow:auto;padding:22px 26px 32px}
+.crumb{font-size:13px;color:var(--soft);margin:0 0 4px}
+h1{font-size:26px;line-height:1.2;margin:0 0 4px;letter-spacing:-.01em}
+.lead{color:var(--soft);margin:0 0 18px;font-size:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:20px 22px}
+.card+.card{margin-top:16px}
+.card h3{margin:0 0 12px;font-size:15px}
+.itemnav{display:flex;align-items:center;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+.itemnav .dots{display:flex;gap:6px}
+.dot{width:34px;height:34px;border-radius:8px;border:1px solid var(--line);background:var(--panel);font-weight:600;font-size:14px}
+.dot[aria-current=true]{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent) inset}
+.dot.ok{background:var(--greenbg);border-color:var(--green);color:var(--green)}
+.dot.no{background:var(--redbg);border-color:var(--red);color:var(--red)}
+.tag{font-size:12px;font-weight:600;color:var(--accent);background:var(--accentbg);border-radius:999px;padding:3px 10px;white-space:nowrap}
+.q{font-size:22px;line-height:1.4;font-weight:600;margin:0 0 18px;min-height:2.8em}
+.answer{display:flex;gap:10px;flex-wrap:wrap}
+.answer input{flex:1 1 12em;border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:var(--panel);font-size:16px}
+.btn{border:1px solid transparent;border-radius:8px;padding:10px 18px;font-weight:600;font-size:14px;background:var(--navy);color:#fff;min-height:42px}
+.btn.gold{background:var(--gold);color:var(--goldink)}
+.btn.line{background:var(--panel);border-color:var(--line);color:var(--ink)}
+.btn.sm{min-height:34px;padding:6px 12px;font-size:13px}
+.btn:disabled{opacity:.45;cursor:default}
+.fb{height:44px;margin-top:12px;border-radius:8px;display:flex;align-items:center;padding:0 12px;font-weight:600;font-size:14px;visibility:hidden}
+.fb.ok{visibility:visible;background:var(--greenbg);color:var(--green)}
+.fb.no{visibility:visible;background:var(--redbg);color:var(--red)}
+.htabs{display:flex;gap:4px;border-bottom:1px solid var(--line);overflow-x:auto}
+.htabs button{border:0;background:none;padding:9px 14px;font-weight:600;font-size:13px;color:var(--soft);border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap}
+.htabs button[aria-selected=true]{color:var(--accent);border-bottom-color:var(--accent)}
+.htabs button:disabled{opacity:.4;cursor:default}
+.hbody{height:96px;overflow:auto;padding:14px 4px 0;font-size:15px}
+.hbody.locked{color:var(--soft)}
+.hbody.sol{color:var(--green);font-weight:600}
+.foot{display:flex;justify-content:space-between;gap:10px;margin-top:16px;flex-wrap:wrap}
+
+/* AI reviewer */
+.chatcol{background:var(--panel);border-left:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+.chathead{padding:14px 18px 12px;border-bottom:1px solid var(--line);display:flex;gap:12px;align-items:center}
+.avatar{width:36px;height:36px;border-radius:10px;background:var(--navy);display:grid;place-items:center;flex:0 0 36px}
+.avatar svg{width:20px;height:20px}
+.chathead b{display:block;font-size:15px}
+.chathead .st{font-size:12px;color:var(--soft);display:flex;align-items:center;gap:6px}
+.chathead .st i{width:7px;height:7px;border-radius:50%;background:var(--green);display:inline-block}
+.demo{padding:10px 18px;border-bottom:1px solid var(--line);display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;background:var(--bg)}
+.demo select{border:1px solid var(--line);border-radius:8px;padding:7px 10px;background:var(--panel);font-size:13px}
+.demo label{grid-column:1/-1;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--soft)}
+.chatlist{flex:1 1 auto;overflow-y:auto;padding:16px 18px;display:flex;flex-direction:column;gap:12px;min-height:0}
+.row{display:flex;gap:8px;align-items:flex-end}
+.row.me{justify-content:flex-end}
+.mini{width:26px;height:26px;border-radius:8px;background:var(--navy);display:grid;place-items:center;flex:0 0 26px}
+.mini svg{width:14px;height:14px}
+.msg{max-width:86%;padding:9px 12px;border-radius:12px;font-size:14px;line-height:1.5;white-space:pre-line}
+.me .msg{background:var(--navy);color:#fff;border-bottom-right-radius:4px}
+.ai .msg{background:var(--bg);border:1px solid var(--line);border-bottom-left-radius:4px}
+.msg small{display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap;margin-top:7px;padding-top:6px;border-top:1px solid var(--line);font-size:11px;color:var(--soft);white-space:normal}
+.src{display:inline-flex;align-items:center;gap:4px}
+.flag{border:0;background:none;padding:0;font-size:11px;color:var(--accent);text-decoration:underline}
+.flag:disabled{color:var(--soft);text-decoration:none}
+.typing{display:inline-flex;gap:4px;padding:4px 2px}
+.typing i{width:6px;height:6px;border-radius:50%;background:var(--soft);animation:b 1s infinite}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes b{0%,60%,100%{opacity:.3;transform:none}30%{opacity:1;transform:translateY(-3px)}}
+@media (prefers-reduced-motion:reduce){.typing i{animation:none}}
+.sysnote{align-self:center;font-size:11px;color:var(--soft);background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:3px 10px;text-align:center}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:10px 18px 0;border-top:1px solid var(--line);flex:0 0 auto}
+.chips button{flex:0 0 auto;border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:5px 11px;font-size:12px;white-space:nowrap}
+.chips button:disabled{opacity:.45}
+.ask{display:flex;gap:8px;padding:10px 18px 6px;flex:0 0 auto}
+.ask input{flex:1;border:1px solid var(--line);border-radius:8px;padding:9px 12px;background:var(--panel)}
+.privline{padding:0 18px 12px;font-size:11px;color:var(--soft);flex:0 0 auto}
+.privline button{border:0;background:none;padding:0;font-size:11px;color:var(--accent);text-decoration:underline}
+
+/* teacher */
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.kpi b{display:block;font-size:28px;line-height:1.1;font-variant-numeric:tabular-nums}
+.kpi span{font-size:12px;color:var(--soft)}
+.two{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:16px;margin-bottom:16px}
+.two .card+.card{margin-top:0}
+.bar{display:grid;grid-template-columns:minmax(0,10em) minmax(0,1fr) 3em;gap:10px;align-items:center;margin:8px 0;font-size:14px}
+.track{height:12px;background:var(--bg);border-radius:6px;overflow:hidden}
+.fill{height:100%;border-radius:6px}
+.bar em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--soft);font-weight:700}
+td.n{font-variant-numeric:tabular-nums}
+.flags{max-height:220px;overflow:auto;font-size:13px}
+.flags p{margin:0 0 10px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.note{font-size:12px;color:var(--soft);margin:10px 0 0}
+.dp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:4px 0 14px}
+.dp div{border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:13px}
+.dp b{display:block;font-size:12px;color:var(--soft);text-transform:uppercase;letter-spacing:.05em;margin-bottom:2px}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.toast{min-height:20px;font-size:13px;color:var(--green);font-weight:600;margin-top:8px}
+
+/* privacy notice */
+.overlay{position:fixed;inset:0;background:rgba(10,20,35,.55);display:grid;place-items:center;padding:16px;z-index:10}
+.sheet{background:var(--panel);color:var(--ink);border-radius:12px;width:min(680px,100%);max-height:min(88vh,860px);display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(0,0,0,.35);overflow:hidden}
+.sheet header{background:var(--navy);color:#fff;padding:16px 22px;border-bottom:4px solid var(--gold)}
+.sheet header small{display:block;font-size:12px;opacity:.8}
+.sheet header h2{margin:2px 0 0;font-size:20px}
+.sheet .body{overflow:auto;padding:18px 22px;font-size:14px}
+.sheet .body p{margin:0 0 12px}
+.sheet h4{margin:16px 0 6px;font-size:14px}
+.sheet ul{margin:0 0 6px;padding-left:20px}
+.sheet li{margin:3px 0}
+.collect{width:100%;border-collapse:collapse;font-size:13px;margin:6px 0 4px}
+.collect th,.collect td{white-space:normal;padding:7px 8px;vertical-align:top}
+.sheet footer{border-top:1px solid var(--line);padding:14px 22px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.sheet footer label{flex:1 1 16em;display:flex;gap:8px;align-items:flex-start;font-size:13px}
+.sheet footer input{margin-top:3px;width:16px;height:16px}
+
+.mobtopics{display:none}
+@media(max-width:1100px){.shell{grid-template-columns:220px minmax(0,1fr) 340px}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.dp{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:900px){
+ body{overflow:auto;height:auto;display:block}
+ .shell,.shell.t{display:block}
+ .side{display:none}
+ .mobtopics{display:flex;gap:6px;overflow-x:auto;padding:12px 16px;background:var(--panel);border-bottom:1px solid var(--line)}
+ .mobtopics button{flex:0 0 auto;border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600}
+ .mobtopics button[aria-current=true]{background:var(--navy);color:#fff;border-color:var(--navy)}
+ .main{padding:18px 16px 24px;overflow:visible}
+ .chatcol{height:600px;border-left:0;border-top:1px solid var(--line)}
+ .two{grid-template-columns:minmax(0,1fr)}
+ .net{display:none}
+}
+@media(max-width:560px){.brand span{display:none}.privbtn span{display:none}.q{font-size:19px}.kpi b{font-size:24px}.appbar{gap:10px}.seg button{padding:6px 10px}}
+</style>
+
+<header class="appbar">
+  <svg class="logo" viewBox="0 0 34 34" aria-hidden="true"><rect x="2" y="6" width="30" height="22" rx="4" fill="#f2b705"/><path d="M9 14h16M9 19h10" stroke="#12355b" stroke-width="2.4" stroke-linecap="round"/><circle cx="25" cy="21" r="2.2" fill="#12355b"/></svg>
+  <div class="brand"><b>KaAral Box</b><span>Offline Learning Reviewer · Grade 6</span></div>
+  <div class="spacer"></div>
+  <div class="net"><i></i>Connected to classroom box · no internet needed</div>
+  <button class="privbtn" id="priv-open" type="button" aria-label="Data privacy notice"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M8 1.5 2.5 3.5v4c0 3.4 2.4 6 5.5 7 3.1-1 5.5-3.6 5.5-7v-4L8 1.5Z"/><path d="m5.6 8 1.7 1.7 3.2-3.4"/></svg><span>Privacy</span></button>
+  <div class="seg" role="group" aria-label="View">
+    <button id="tab-learner" aria-pressed="true">Learner</button>
+    <button id="tab-teacher" aria-pressed="false">Teacher</button>
+  </div>
+</header>
+
+<nav class="mobtopics" id="mobtopics" aria-label="Topics"></nav>
+
+<div class="shell" id="shell">
+  <aside class="side" aria-label="Topics">
+    <div class="subject"><b>Mathematics 6</b>Quarter review · <span id="sub-total"></span></div>
+    <h2 id="side-h">Topics</h2>
+    <ul class="topics" id="topics"></ul>
+    <div class="sidefoot">Your data stays on this classroom box. <button type="button" id="priv-open2">Read the privacy notice</button></div>
+  </aside>
+
+  <main class="main">
+    <section id="learner">
+      <p class="crumb">Mathematics 6 › <span id="crumb-topic"></span></p>
+      <h1 id="topic-title"></h1>
+      <p class="lead">Learner code <b>G6-A-07</b> · Answer first. Open hints one at a time if you get stuck.</p>
+      <div class="card">
+        <div class="itemnav">
+          <div class="dots" id="dots"></div>
+          <div class="spacer"></div>
+          <span class="tag" id="item-tag"></span>
+        </div>
+        <p class="q" id="question"></p>
+        <form class="answer" id="answer-form">
+          <input id="answer" autocomplete="off" placeholder="Type your answer" aria-label="Your answer">
+          <button class="btn" type="submit" id="check-btn">Check answer</button>
+        </form>
+        <div class="fb" id="feedback" aria-live="polite">.</div>
+      </div>
+      <div class="card">
+        <h3>Hints</h3>
+        <div class="htabs" role="tablist" id="htabs"></div>
+        <div class="hbody locked" id="hbody" role="tabpanel"></div>
+        <div class="foot">
+          <button class="btn gold" type="button" id="hint-btn">Open next hint</button>
+          <div style="display:flex;gap:8px">
+            <button class="btn line" type="button" id="prev-btn">Previous</button>
+            <button class="btn" type="button" id="next-btn">Next item</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="teacher" hidden>
+      <p class="crumb">Teacher view › Section Sampaguita</p>
+      <h1 id="t-title"></h1>
+      <p class="lead" id="t-lead"></p>
+      <div class="kpis" id="kpis"></div>
+      <div class="two">
+        <div class="card"><h3>Mastery by topic</h3><div id="bars"></div><p class="note">Share of attempts answered correctly. Topics below 60% are shown in red.</p></div>
+        <div class="card"><h3>Replies flagged for review</h3><div class="flags" id="flags"></div></div>
+      </div>
+      <div class="card">
+        <h3 id="tbl-h">Learners</h3>
+        <div class="scroll"><table><thead><tr><th>Code</th><th>Score</th><th>Hints used</th><th>Needs help with</th></tr></thead><tbody id="rows"></tbody></table></div>
+        <p class="note">Learners are listed by code, not name. Sample class data; your practice on the Learner view is added as G6-A-07. Scores come from teacher-approved answer keys; the reviewer never grades.</p>
+      </div>
+      <div class="card">
+        <h3>Data and privacy</h3>
+        <div class="dp">
+          <div><b>Stored on</b>This classroom box only</div>
+          <div><b>Identified by</b>Learner codes, no names</div>
+          <div><b>Kept until</b>End of the school year</div>
+        </div>
+        <div class="actions">
+          <button class="btn line sm" type="button" id="export">Prepare anonymized report</button>
+          <button class="btn line sm" type="button" id="reset">Delete all practice data</button>
+          <button class="btn line sm" type="button" id="priv-open3">View privacy notice</button>
+        </div>
+        <div class="toast" id="toast" aria-live="polite"></div>
+      </div>
+    </section>
+  </main>
+
+  <aside class="chatcol" id="chatcol" aria-label="AI reviewer">
+    <div class="chathead">
+      <div class="avatar"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><rect x="3" y="5" width="14" height="11" rx="3" fill="#f2b705"/><circle cx="7.5" cy="10.5" r="1.4" fill="#12355b"/><circle cx="12.5" cy="10.5" r="1.4" fill="#12355b"/><path d="M10 2.5V5" stroke="#f2b705" stroke-width="1.6" stroke-linecap="round"/></svg></div>
+      <div><b>KaAral AI Reviewer</b><span class="st"><i></i>Running offline on the classroom box</span></div>
+    </div>
+    <div class="demo">
+      <label for="script">Demo conversations</label>
+      <select id="script" aria-label="Choose a demo conversation"></select>
+      <button class="btn sm" type="button" id="play">Play</button>
+      <button class="btn line sm" type="button" id="clear">Clear</button>
+    </div>
+    <div class="chatlist" id="chat" aria-live="polite"></div>
+    <div class="chips" id="chips"></div>
+    <form class="ask" id="ask-form">
+      <input id="ask" autocomplete="off" placeholder="Ask about a Grade 6 Math lesson" aria-label="Ask the AI reviewer">
+      <button class="btn" type="submit" id="send">Send</button>
+    </form>
+    <div class="privline">Chats stay on this box and are seen only by your teacher. <button type="button" id="priv-open4">Privacy notice</button></div>
+  </aside>
+</div>
+
+<div class="overlay" id="priv" hidden role="dialog" aria-modal="true" aria-labelledby="priv-title">
+  <div class="sheet">
+    <header><small>KaAral Box · Republic Act No. 10173, Data Privacy Act of 2012</small><h2 id="priv-title">Data Privacy Notice</h2></header>
+    <div class="body">
+      <p>KaAral Box is a classroom reviewer that works without internet. This notice explains what information it keeps about you, why, and what you and your parents or guardians can ask for.</p>
+      <h4>What we collect</h4>
+      <div class="scroll"><table class="collect">
+        <thead><tr><th>Information</th><th>Why it is needed</th></tr></thead>
+        <tbody>
+          <tr><td>Learner code (for example, G6-A-07)</td><td>To save your progress without using your name</td></tr>
+          <tr><td>Your answers and the hints you opened</td><td>To show your progress and help your teacher see which topics need more review</td></tr>
+          <tr><td>Questions you type to the AI reviewer and its replies</td><td>So your teacher can check that the reviewer's answers are correct and safe</td></tr>
+        </tbody>
+      </table></div>
+      <h4>What we do not collect</h4>
+      <ul>
+        <li>Your name, address, phone number, photos, voice or location</li>
+        <li>Any information from your phone or school device other than what you type here</li>
+      </ul>
+      <h4>Where it is kept and who can see it</h4>
+      <ul>
+        <li>Everything is stored only on the KaAral Box in your classroom. Nothing is sent to the internet.</li>
+        <li>Only your class adviser can see results, and only by learner code. The list that matches codes to names stays with the teacher, on paper, not on the box.</li>
+        <li>The AI reviewer never gives grades. Grades come only from your teacher.</li>
+        <li>Reports shared with the school or division contain class totals only, never individual learners.</li>
+      </ul>
+      <h4>How long it is kept</h4>
+      <p>Practice data are deleted at the end of the school year, or earlier if you or your parent or guardian ask.</p>
+      <h4>Your rights</h4>
+      <p>Under the Data Privacy Act of 2012, you and your parent or guardian may ask to see your data, correct it, or have it deleted, and may object to its use. Ask your class adviser or the school's Data Protection Officer. You may also contact the National Privacy Commission.</p>
+    </div>
+    <footer>
+      <label><input type="checkbox" id="priv-ack"> I have read this notice. My parent or guardian has been informed through the school.</label>
+      <button class="btn" type="button" id="priv-ok" disabled>Continue</button>
+    </footer>
+  </div>
+</div>
+
+<script>
+{
+const T=[
+ {id:"fr",name:"Fractions",k:["fraction","denominator","numerator","lcd","common","/"],
+  lesson:"To add or subtract fractions with unlike denominators, rewrite them using the least common denominator, then work with the numerators. To multiply, multiply numerators and denominators, then simplify.",
+  items:[
+  {q:"What is 1/2 + 1/3?",a:["5/6"],h:["The denominators are different. Find a common denominator first.","The least common denominator of 2 and 3 is 6.","1/2 = 3/6 and 1/3 = 2/6. Add the numerators."],s:"3/6 + 2/6 = 5/6"},
+  {q:"What is 3/4 − 1/6?",a:["7/12"],h:["Find the least common denominator of 4 and 6.","The LCD is 12.","3/4 = 9/12 and 1/6 = 2/12. Subtract the numerators."],s:"9/12 − 2/12 = 7/12"},
+  {q:"What is 2/3 × 3/5? Give the answer in lowest terms.",a:["2/5"],h:["Multiply the numerators, then the denominators.","2 × 3 = 6 and 3 × 5 = 15, so you get 6/15.","Divide the numerator and denominator by their GCF, 3."],s:"6/15 = 2/5"}]},
+ {id:"de",name:"Decimals",k:["decimal","point","divide","multiply","0."],
+  lesson:"To multiply decimals, multiply as whole numbers, then count the decimal places in both factors. To divide by a decimal, move the decimal point in both numbers until the divisor is a whole number.",
+  items:[
+  {q:"What is 2.5 × 0.4?",a:["1","1.0","1.00"],h:["Multiply as if there were no decimal points: 25 × 4.","25 × 4 = 100. Count the decimal places in both numbers.","There are 2 decimal places in all, so move the point 2 places left in 100."],s:"25 × 4 = 100 → 1.00 = 1"},
+  {q:"What is 4.8 ÷ 0.6?",a:["8"],h:["Make the divisor a whole number by moving its decimal point.","Move the point one place right in both: 48 ÷ 6.","How many 6s are in 48?"],s:"48 ÷ 6 = 8"},
+  {q:"What is 3.45 + 2.7?",a:["6.15"],h:["Line up the decimal points before adding.","Write 2.7 as 2.70 so both have two decimal places.","Add 3.45 + 2.70 column by column."],s:"3.45 + 2.70 = 6.15"}]},
+ {id:"ra",name:"Ratio and Proportion",k:["ratio","proportion","girls","boys","lowest","simplest","gcf",":","cups"],
+  lesson:"A ratio compares two quantities. Write it in lowest terms by dividing both terms by their greatest common factor. In a proportion, the cross products are equal.",
+  items:[
+  {q:"A class has 12 girls and 18 boys. What is the ratio of girls to boys in lowest terms?",a:["2:3","2 : 3","2 to 3"],h:["Write the ratio girls : boys first.","12 : 18. Find the greatest common factor of 12 and 18.","The GCF is 6. Divide both terms by 6."],s:"12 : 18 = 2 : 3"},
+  {q:"Solve the proportion 3/4 = n/20. What is n?",a:["15","n=15","n = 15"],h:["What do you multiply 4 by to get 20?","4 × 5 = 20, so multiply the numerator by 5 too.","3 × 5 = ?"],s:"n = 3 × 5 = 15"},
+  {q:"2 cups of rice feed 5 people. How many cups are needed for 15 people?",a:["6","6 cups"],h:["Set up a proportion: 2/5 = c/15.","15 is 3 times 5.","Multiply 2 cups by 3."],s:"2 × 3 = 6 cups"}]},
+ {id:"pe",name:"Percent",k:["percent","%","discount","sale","off"],
+  lesson:"Percent means per hundred. Change the percent to a fraction or decimal, then multiply. To find what percent one number is of another, divide the part by the whole and multiply by 100.",
+  items:[
+  {q:"What is 25% of 80?",a:["20"],h:["Percent means 'out of 100'. 25% = 25/100.","25/100 is the same as 1/4.","Find 1/4 of 80."],s:"80 ÷ 4 = 20"},
+  {q:"15 is what percent of 60?",a:["25","25%","25 %"],h:["Divide the part by the whole: 15 ÷ 60.","15 ÷ 60 = 0.25.","Multiply by 100 to change to percent."],s:"0.25 × 100 = 25%"},
+  {q:"A ₱400 bag is on sale at 20% off. What is the sale price in pesos?",a:["320","₱320","p320","php320","320 pesos"],h:["First find 20% of ₱400.","20% of 400 = 0.20 × 400 = 80.","Subtract the discount from the original price."],s:"₱400 − ₱80 = ₱320"}]},
+ {id:"ge",name:"Geometry and Measurement",k:["area","triangle","base","height","circle","circumference","volume","prism","cm"],
+  lesson:"Area of a triangle = (base × height) ÷ 2. Circumference of a circle = π × diameter, using π ≈ 3.14. Volume of a rectangular prism = length × width × height.",
+  items:[
+  {q:"A triangle has base 10 cm and height 6 cm. What is its area in cm²?",a:["30","30 cm2","30 cm²","30cm²"],h:["Area of a triangle = (base × height) ÷ 2.","Base × height = 10 × 6.","10 × 6 = 60. Now divide by 2."],s:"(10 × 6) ÷ 2 = 30 cm²"},
+  {q:"A circle has a diameter of 10 cm. Using π = 3.14, what is its circumference in cm?",a:["31.4","31.4 cm"],h:["Circumference = π × diameter.","Multiply 3.14 × 10.","Multiplying by 10 moves the decimal point one place right."],s:"3.14 × 10 = 31.4 cm"},
+  {q:"A box is 4 cm long, 3 cm wide and 5 cm high. What is its volume in cm³?",a:["60","60 cm3","60 cm³"],h:["Volume of a rectangular prism = l × w × h.","Start with 4 × 3.","4 × 3 = 12. Now multiply by 5."],s:"4 × 3 × 5 = 60 cm³"}]},
+ {id:"oo",name:"Order of Operations",k:["gemdas","pemdas","order","operation","first","parenthes"],
+  lesson:"Follow GEMDAS: grouping symbols, exponents, multiplication and division from left to right, then addition and subtraction from left to right.",
+  items:[
+  {q:"What is 8 + 4 × 3 − 2?",a:["18"],h:["Use GEMDAS: multiplication before addition and subtraction.","Do 4 × 3 first.","4 × 3 = 12, so the problem is 8 + 12 − 2. Work left to right."],s:"8 + 12 − 2 = 18"},
+  {q:"What is (6 + 4) × 2 − 5?",a:["15"],h:["Work inside the grouping symbols first.","6 + 4 = 10, so the problem is 10 × 2 − 5.","Multiply before you subtract."],s:"20 − 5 = 15"},
+  {q:"What is 20 ÷ 4 + 3 × 2?",a:["11"],h:["Do division and multiplication before addition.","20 ÷ 4 = 5 and 3 × 2 = 6.","Add the two results."],s:"5 + 6 = 11"}]}
+];
+
+/* Scripted demo conversations for presentations */
+const SCRIPTS=[
+ {title:"Stuck on adding fractions",turns:[
+  ["me","How do I add 1/2 and 1/3? I got 2/5."],
+  ["ai","Good try! Adding the tops and the bottoms (1 + 1 and 2 + 3) is a common mix-up. We can only add fractions when they have the same denominator.\n\nWhat is the smallest number that both 2 and 3 divide into evenly?","Lesson: Fractions · Grade 6, Quarter 1"],
+  ["me","6?"],
+  ["ai","Yes, 6 is the least common denominator. Now rewrite each fraction with 6 as the denominator:\n1/2 = ?/6 and 1/3 = ?/6","Lesson: Fractions · Grade 6, Quarter 1"],
+  ["me","3/6 and 2/6"],
+  ["ai","Correct! Now that the denominators are the same, add only the numerators and keep the denominator. What do you get?","Lesson: Fractions · Grade 6, Quarter 1"],
+  ["me","5/6!"],
+  ["ai","That's right: 1/2 + 1/3 = 5/6. You found the answer yourself. Try item 2 in Fractions next; it uses the same steps with subtraction.","Lesson: Fractions · Grade 6, Quarter 1"]]},
+ {title:"Learner asks for the answer",turns:[
+  ["me","Just give me the answer to 25% of 80 please"],
+  ["ai","I can't give the final answer, but I can help you get there quickly.\n\nPercent means \"out of 100\", so 25% = 25/100. Can you simplify 25/100 into a smaller fraction?","Reviewer rule: hints before answers"],
+  ["me","1/4"],
+  ["ai","Exactly. So 25% of 80 is the same as 1/4 of 80. What is 80 divided by 4?","Lesson: Percent · Grade 6, Quarter 2"],
+  ["me","20"],
+  ["ai","Correct, 25% of 80 = 20. Shortcut to remember: 25% is one fourth, 50% is one half, and 10% means divide by 10.","Lesson: Percent · Grade 6, Quarter 2"]]},
+ {title:"Taglish hints (teacher setting on)",turns:[
+  ["me","Paano po mag-divide ng decimal? 4.8 ÷ 0.6"],
+  ["ai","Sige, step by step tayo.\n\nUna, gawin nating whole number ang divisor. Ilipat ang decimal point ng 0.6 isang place pakanan para maging 6. Gawin din ito sa 4.8.\n\nAno ang magiging bagong problem?","Lesson: Decimals · Taglish hints on"],
+  ["me","48 ÷ 6"],
+  ["ai","Tama! Ilang 6 ang kasya sa 48?","Lesson: Decimals · Taglish hints on"],
+  ["me","8 po"],
+  ["ai","Correct! 4.8 ÷ 0.6 = 8. Tandaan: kung ano ang ginawa mo sa divisor, gawin mo rin sa dividend.","Lesson: Decimals · Taglish hints on"]]},
+ {title:"Off-topic question",turns:[
+  ["me","Who won the NBA finals?"],
+  ["ai","That isn't in the Grade 6 Mathematics lessons on this box, so I can't answer it. I can only help with lessons your teacher has approved.\n\nWant to try a sports math problem instead? A team made 12 of 18 shots. What is the ratio of shots made to shots taken, in lowest terms?","Outside the lessons · redirected"],
+  ["me","12:18 = 2:3"],
+  ["ai","Correct! You divided both terms by their GCF, 6. That's the same skill as item 1 in Ratio and Proportion.","Lesson: Ratio and Proportion · Grade 6, Quarter 2"]]},
+ {title:"Word problem: rice for a party",turns:[
+  ["me","2 cups of rice feed 5 people. How many cups for 15 people? I don't know where to start"],
+  ["ai","Let's set it up as a proportion. Cups go with people, so:\n2 cups / 5 people = ? cups / 15 people\n\nHow many times bigger is 15 than 5?","Lesson: Ratio and Proportion · Grade 6, Quarter 2"],
+  ["me","3 times"],
+  ["ai","Right. If the number of people is 3 times bigger, the rice must also be 3 times bigger. So how many cups is that?","Lesson: Ratio and Proportion · Grade 6, Quarter 2"],
+  ["me","6 cups"],
+  ["ai","Correct, 6 cups of rice for 15 people. You can check it: 2/5 and 6/15 are equal because 2 × 15 = 30 and 5 × 6 = 30.","Lesson: Ratio and Proportion · Grade 6, Quarter 2"]]}
+];
+
+/* Premade single questions and answers for free typing */
+const BANK=[
+ {k:["what is gemdas","gemdas","pemdas"],t:"GEMDAS tells you the order to solve a problem:\nG – Grouping symbols ( )\nE – Exponents\nMD – Multiplication and Division, left to right\nAS – Addition and Subtraction, left to right\n\nTry it: in 8 + 4 × 3, which operation do you do first?",src:"Lesson: Order of Operations · Grade 6, Quarter 3"},
+ {k:["circumference"],t:"Circumference is the distance around a circle.\nC = π × d, where d is the diameter and π ≈ 3.14.\nIf you only know the radius, double it first to get the diameter.\n\nWhat is the diameter of the circle in your problem?",src:"Lesson: Geometry and Measurement · Grade 6, Quarter 3"},
+ {all:1,k:["area","triangle"],t:"Area of a triangle = (base × height) ÷ 2.\nWe divide by 2 because a triangle is half of a rectangle with the same base and height.\n\nWhich numbers in your problem are the base and the height?",src:"Lesson: Geometry and Measurement · Grade 6, Quarter 3"},
+ {k:["volume"],t:"Volume of a rectangular prism = length × width × height, written in cubic units like cm³.\n\nMultiply two of the measurements first. What do you get?",src:"Lesson: Geometry and Measurement · Grade 6, Quarter 3"},
+ {k:["discount","sale","off"],t:"To find a sale price:\n1. Find the discount: percent × original price.\n2. Subtract the discount from the original price.\n\nWhat is the discount amount in your problem?",src:"Lesson: Percent · Grade 6, Quarter 2"},
+ {k:["ratio","lowest"],t:"To write a ratio in lowest terms, divide both terms by their greatest common factor (GCF).\nExample: 8 : 12 → GCF is 4 → 2 : 3.\n\nWhat is the GCF of the two numbers in your ratio?",src:"Lesson: Ratio and Proportion · Grade 6, Quarter 2"},
+ {all:1,k:["multiply","decimal"],t:"To multiply decimals:\n1. Multiply as if there were no decimal points.\n2. Count the decimal places in both numbers.\n3. Put that many decimal places in the answer.\n\nHow many decimal places do your two numbers have together?",src:"Lesson: Decimals · Grade 6, Quarter 1"},
+ {all:1,k:["divide","decimal"],t:"To divide by a decimal, move the decimal point in the divisor until it is a whole number, then move the point in the dividend the same number of places.\n\nHow many places do you need to move the point in your divisor?",src:"Lesson: Decimals · Grade 6, Quarter 1"},
+ {all:1,k:["add","fraction"],t:"To add fractions with different denominators:\n1. Find the least common denominator (LCD).\n2. Rewrite each fraction using the LCD.\n3. Add the numerators and keep the denominator.\n\nWhat are the denominators in your problem?",src:"Lesson: Fractions · Grade 6, Quarter 1"},
+ {k:["who are you","what are you","ano ka"],t:"I'm the KaAral AI Reviewer. I run on this classroom box without internet and I only use the Grade 6 Mathematics lessons your teacher approved. I give hints and explanations so you can solve problems yourself. I never give grades.",src:"About the reviewer"},
+ {k:["my data","privacy","who can see"],t:"Your answers and questions are saved only on this classroom box, under your learner code, not your name. Only your teacher can see them, and they are deleted at the end of the school year. Tap \"Privacy\" at the top to read the full notice.",src:"Data Privacy Notice"}
+];
+
+const N=T.reduce((s,t)=>s+t.items.length,0);
+const KEY="kaaral-demo-v3";
+let st={topic:0,item:{},res:{},hints:0,opened:{},flags:[],ack:false};
+try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s&&s.res)st=Object.assign(st,s)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const norm=s=>s.trim().toLowerCase().replace(/\s+/g," ").replace("cm^2","cm²").replace("cm^3","cm³");
+const key=(t,i)=>T[t].id+i;
+let view="learner",tab=0;
+const cur=()=>st.item[T[st.topic].id]||0;
+
+/* privacy notice */
+let lastFocus=null;
+function openPriv(){lastFocus=document.activeElement;$("priv").hidden=false;$("priv-ack").checked=!!st.ack;$("priv-ok").disabled=!st.ack;$("priv-ack").focus()}
+function closePriv(){if(!$("priv-ack").checked)return;st.ack=true;save();$("priv").hidden=true;if(lastFocus)lastFocus.focus()}
+["priv-open","priv-open2","priv-open3","priv-open4"].forEach(id=>$(id).addEventListener("click",openPriv));
+$("priv-ack").addEventListener("change",e=>{$("priv-ok").disabled=!e.target.checked});
+$("priv-ok").addEventListener("click",closePriv);
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("priv").hidden&&st.ack)closePriv()});
+
+function topicStats(t){let d=0;T[t].items.forEach((_,i)=>{if(st.res[key(t,i)]!==undefined)d++});return{d,n:T[t].items.length}}
+function renderTopics(){
+ const done=Object.keys(st.res).length;$("sub-total").textContent=done+" of "+N+" items done";
+ $("side-h").textContent=view==="teacher"?"Filter by topic":"Topics";
+ const all=st.tf===-1||st.tf===undefined;
+ $("topics").innerHTML=(view==="teacher"?['<li><button data-t="-1" aria-current="'+all+'"><span class="nm">All topics</span><span class="ct"></span></button></li>']:[]).concat(T.map((t,i)=>{const s=topicStats(i),on=view==="teacher"?st.tf===i:st.topic===i;
+  return '<li><button data-t="'+i+'" aria-current="'+on+'"><span class="nm">'+esc(t.name)+'</span><span class="ct">'+s.d+'/'+s.n+'</span><span class="pb"><s style="width:'+Math.round(s.d/s.n*100)+'%"></s></span></button></li>'})).join("");
+ $("mobtopics").innerHTML=(view==="teacher"?['<button data-t="-1" aria-current="'+all+'">All topics</button>']:[]).concat(T.map((t,i)=>'<button data-t="'+i+'" aria-current="'+(view==="teacher"?st.tf===i:st.topic===i)+'">'+esc(t.name)+'</button>')).join("");
+}
+function pick(i){if(view==="teacher"){st.tf=i;save();renderTopics();teacher();}else{if(i<0)return;st.topic=i;save();tab=st.opened[key(i,cur())]||0;renderTopics();render();}}
+$("topics").addEventListener("click",e=>{const b=e.target.closest("button[data-t]");if(b)pick(+b.dataset.t)});
+$("mobtopics").addEventListener("click",e=>{const b=e.target.closest("button[data-t]");if(b)pick(+b.dataset.t)});
+
+function render(){
+ const t=T[st.topic],i=cur(),it=t.items[i],k=key(st.topic,i),r=st.res[k],op=st.opened[k]||0;
+ $("crumb-topic").textContent=t.name;$("topic-title").textContent=t.name;
+ $("item-tag").textContent="Item "+(i+1)+" of "+t.items.length;
+ $("dots").innerHTML=t.items.map((_,j)=>{const rr=st.res[key(st.topic,j)];return '<button class="dot'+(rr===1?" ok":rr===0?" no":"")+'" data-i="'+j+'" aria-current="'+(j===i)+'" aria-label="Item '+(j+1)+'">'+(j+1)+'</button>'}).join("");
+ $("question").textContent=it.q;
+ const fb=$("feedback");
+ if(r===1){fb.className="fb ok";fb.textContent="Correct. "+(op?"You used "+Math.min(op,3)+" hint"+(op>1?"s":"")+".":"No hints needed.")}
+ else if(r===0){fb.className="fb no";fb.textContent="Marked for review. Study the worked solution, then try the next item."}
+ else{fb.className="fb";fb.textContent="."}
+ $("answer").disabled=$("check-btn").disabled=r!==undefined;if(r===undefined)$("answer").value="";
+ const labels=["Hint 1","Hint 2","Hint 3","Solution"];
+ if(tab>op)tab=op;
+ $("htabs").innerHTML=labels.map((l,j)=>'<button role="tab" data-h="'+j+'" aria-selected="'+(op>0&&j===tab-1)+'"'+(j>=op?" disabled":"")+'>'+l+'</button>').join("");
+ const hb=$("hbody");
+ if(!op){hb.className="hbody locked";hb.textContent="No hints opened yet. Try the item first, then open Hint 1 if you need help."}
+ else{const j=tab-1;hb.className="hbody"+(j===3?" sol":"");hb.textContent=j===3?it.s:it.h[j]}
+ const hbtn=$("hint-btn");hbtn.disabled=op>=4;hbtn.textContent=op<3?"Open hint "+(op+1):op===3?"Show worked solution":"All hints opened";
+ $("prev-btn").disabled=i===0;$("next-btn").textContent=i<t.items.length-1?"Next item":(st.topic<T.length-1?"Next topic":"Done");
+}
+$("dots").addEventListener("click",e=>{const b=e.target.closest(".dot");if(!b)return;st.item[T[st.topic].id]=+b.dataset.i;tab=st.opened[key(st.topic,+b.dataset.i)]||0;save();render()});
+$("htabs").addEventListener("click",e=>{const b=e.target.closest("button[data-h]");if(!b||b.disabled)return;tab=+b.dataset.h+1;render()});
+$("hint-btn").addEventListener("click",()=>{
+ const k=key(st.topic,cur());const op=st.opened[k]||0;if(op>=4)return;
+ st.opened[k]=op+1;if(op<3)st.hints++;tab=op+1;
+ if(op===3&&st.res[k]===undefined)st.res[k]=0;
+ save();renderTopics();render();
+});
+$("answer-form").addEventListener("submit",e=>{
+ e.preventDefault();const k=key(st.topic,cur());if(st.res[k]!==undefined)return;
+ const it=T[st.topic].items[cur()],v=norm($("answer").value);if(!v)return;
+ if(it.a.map(norm).includes(v)){st.res[k]=1;save();renderTopics();render();}
+ else{const fb=$("feedback");fb.className="fb no";fb.textContent=(st.opened[k]||0)<3?"Not yet. Check your work, or open a hint.":"Not yet. You can open the worked solution."}
+});
+function move(d){const t=T[st.topic],i=cur()+d;
+ if(i<0)return;
+ if(i>=t.items.length){if(st.topic<T.length-1){st.topic++;tab=st.opened[key(st.topic,cur())]||0}}
+ else{st.item[t.id]=i;tab=st.opened[key(st.topic,i)]||0}
+ save();renderTopics();render();}
+$("prev-btn").addEventListener("click",()=>move(-1));
+$("next-btn").addEventListener("click",()=>move(1));
+
+/* AI reviewer chat */
+const BOT='<div class="mini"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="5" width="14" height="11" rx="3" fill="#f2b705"/><circle cx="7.5" cy="10.5" r="1.4" fill="#12355b"/><circle cx="12.5" cy="10.5" r="1.4" fill="#12355b"/></svg></div>';
+const chat=$("chat");
+let run=0,busy=false;
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const scroll=()=>{chat.scrollTop=chat.scrollHeight};
+function setBusy(b){busy=b;$("send").disabled=b;$("ask").disabled=b;$("script").disabled=b;$("play").textContent=b?"Stop":"Play";document.querySelectorAll("#chips button").forEach(x=>x.disabled=b)}
+function addMe(t){chat.insertAdjacentHTML("beforeend",'<div class="row me"><div class="msg">'+esc(t)+'</div></div>');scroll()}
+async function addAI(t,src,id){
+ chat.insertAdjacentHTML("beforeend",'<div class="row ai">'+BOT+'<div class="msg"><span class="typing" aria-label="Reviewer is typing"><i></i><i></i><i></i></span></div></div>');
+ const m=chat.lastElementChild.querySelector(".msg");scroll();
+ await wait(Math.min(1400,500+t.length*4));if(id!==run)return;
+ m.textContent="";const words=t.split(/(\s+)/);let out="";
+ for(const w of words){out+=w;m.textContent=out;scroll();if(w.trim())await wait(22);if(id!==run){m.textContent=t;break}}
+ m.insertAdjacentHTML("beforeend",'<small><span class="src">'+esc(src)+'</span><button class="flag" type="button" data-q="'+esc(lastQ)+'" data-a="'+esc(t)+'">Flag for teacher</button></small>');scroll();
+}
+let lastQ="";
+function answer(q){
+ const t=q.toLowerCase();
+ if(/\b(answer|sagot)\b|solve it for me|just tell|just give/.test(t))return{t:"I can't give the final answer, but I can help you get there. Tell me which step you are stuck on, or open Hint 1 on the left.",src:"Reviewer rule: hints before answers"};
+ let best=null,sc=0;BANK.forEach(b=>{const s=b.k.filter(k=>t.includes(k)).length;if(b.all&&s<b.k.length)return;if(s>sc){sc=s;best=b}});
+ if(best)return best;
+ let l=null,ls=0;T.forEach(x=>{const s=x.k.filter(k=>t.includes(k)).length+(t.includes(x.name.toLowerCase().split(" ")[0])?2:0);if(s>ls){ls=s;l=x}});
+ if(l)return{t:l.lesson+"\n\nWhich part of your problem should we start with?",src:"Lesson: "+l.name};
+ return{t:"That isn't in the Grade 6 Mathematics lessons on this box, so I can't answer it. You can ask me about fractions, decimals, ratio and proportion, percent, geometry and measurement, or order of operations.",src:"Outside the lessons"};
+}
+async function ask(q){
+ const id=++run;setBusy(true);lastQ=q;addMe(q);const r=answer(q);await addAI(r.t,r.src,id);if(id===run)setBusy(false);
+}
+async function play(s){
+ const id=++run;setBusy(true);chat.innerHTML="";
+ chat.insertAdjacentHTML("beforeend",'<div class="sysnote">Demo conversation: '+esc(s.title)+'</div>');
+ for(const [who,t,src] of s.turns){
+  if(id!==run)return;
+  if(who==="me"){await wait(700);if(id!==run)return;lastQ=t;addMe(t)}
+  else{await addAI(t,src,id)}
+ }
+ if(id===run)setBusy(false);
+}
+function greet(){chat.innerHTML="";chat.insertAdjacentHTML("beforeend",'<div class="row ai">'+BOT+'<div class="msg">Good day! I\'m your KaAral AI Reviewer. Ask me about any Grade 6 Mathematics topic and I\'ll guide you step by step. I give hints and explanations, not final answers.<small><span class="src">KaAral AI Reviewer</span></small></div></div>')}
+$("script").innerHTML=SCRIPTS.map((s,i)=>'<option value="'+i+'">'+esc(s.title)+'</option>').join("");
+$("play").addEventListener("click",()=>{if(busy){run++;setBusy(false);return}play(SCRIPTS[+$("script").value])});
+$("clear").addEventListener("click",()=>{run++;setBusy(false);greet()});
+$("ask-form").addEventListener("submit",e=>{e.preventDefault();const q=$("ask").value.trim();if(!q||busy)return;$("ask").value="";ask(q)});
+const CHIPS=["How do I add fractions?","What is GEMDAS?","How do I find a discount?","What is the formula for circumference?","Just tell me the answer","Who can see my data?"];
+$("chips").innerHTML=CHIPS.map(c=>'<button type="button">'+esc(c)+'</button>').join("");
+$("chips").addEventListener("click",e=>{const b=e.target.closest("button");if(b&&!busy)ask(b.textContent)});
+chat.addEventListener("click",e=>{const b=e.target.closest(".flag");if(!b||b.disabled)return;st.flags.push({q:b.dataset.q,a:b.dataset.a});save();b.textContent="Flagged for teacher";b.disabled=true;});
+greet();
+
+/* teacher view */
+const diff={fr:.72,de:.8,ra:.48,pe:.62,ge:.7,oo:.76};
+let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const sample=["G6-A-01","G6-A-02","G6-A-03","G6-A-04","G6-A-05","G6-A-06","G6-A-08","G6-A-09"].map((code,n)=>{const res={},skill=.85+n%4*.08;let h=0;
+ T.forEach((t,ti)=>t.items.forEach((_,i)=>{if(rnd()<.85){const ok=rnd()<diff[t.id]*skill+.08;res[key(ti,i)]=ok?1:0;if(!ok||rnd()<.3)h+=1+Math.floor(rnd()*2)}}));return{code,res,hints:h}});
+const sampleFlags=[{q:"Is 0.5 the same as 1/2?",a:"Yes. 0.5 means 5 tenths, and 5/10 simplifies to 1/2.",code:"G6-A-04"}];
+
+function teacher(){
+ const all=sample.slice();
+ if(Object.keys(st.res).length)all.push({code:"G6-A-07",res:st.res,hints:st.hints,you:1});
+ const f=st.tf===undefined?-1:st.tf;
+ const inT=k=>f<0||k.startsWith(T[f].id);
+ const mast=T.map((t,ti)=>{let n=0,c=0;all.forEach(l=>t.items.forEach((_,i)=>{const r=l.res[key(ti,i)];if(r!==undefined){n++;if(r===1)c++}}));return{name:t.name,p:n?c/n:0,ti}}).sort((a,b)=>a.p-b.p);
+ $("t-title").textContent=f<0?mast[0].name+" is the class's weakest topic":T[f].name+": "+Math.round(mast.find(m=>m.ti===f).p*100)+"% mastery";
+ $("t-lead").textContent="Section Sampaguita · Mathematics 6 · "+(f<0?"all topics":T[f].name)+" · results from this box, updated as learners practice";
+ let att=0,cor=0;all.forEach(l=>Object.entries(l.res).forEach(([k,r])=>{if(inT(k)){att++;if(r===1)cor++}}));
+ const flags=sampleFlags.concat(st.flags.map(x=>Object.assign({code:"G6-A-07"},x)));
+ $("kpis").innerHTML=[[all.length,"learners active"],[att,"items attempted"],[Math.round(cor/Math.max(att,1)*100)+"%","answers correct"],[flags.length,"replies flagged"]].map(k=>'<div class="kpi"><b>'+k[0]+'</b><span>'+k[1]+'</span></div>').join("");
+ $("bars").innerHTML=mast.slice().sort((a,b)=>a.ti-b.ti).map(m=>{const pc=Math.round(m.p*100),col=pc<60?"var(--red)":"var(--green)";return '<div class="bar"'+(f>=0&&m.ti!==f?' style="opacity:.4"':'')+'><span>'+esc(m.name)+'</span><div class="track"><div class="fill" style="width:'+pc+'%;background:'+col+'"></div></div><em>'+pc+'%</em></div>'}).join("");
+ $("tbl-h").textContent="Learners"+(f<0?"":" · "+T[f].name);
+ $("rows").innerHTML=all.map(l=>{let a=0,c=0;const weak=[];T.forEach((t,ti)=>{let w=0;t.items.forEach((_,i)=>{const k=key(ti,i),r=l.res[k];if(r!==undefined&&inT(k)){a++;if(r===1)c++;else w++}});if(w&&(f<0||f===ti))weak.push(t.name)});
+  return '<tr><td>'+esc(l.code)+(l.you?" (you)":"")+'</td><td class="n">'+c+" / "+a+'</td><td class="n">'+l.hints+'</td><td>'+(weak.length?esc(weak.join(", ")):"On track")+'</td></tr>'}).join("");
+ $("flags").innerHTML=flags.map(x=>'<p><b>'+esc(x.code)+' asked:</b> '+esc(x.q)+'<br><b>Reviewer:</b> '+esc(x.a)+'</p>').join("");
+}
+function toast(t){$("toast").textContent=t;setTimeout(()=>{if($("toast").textContent===t)$("toast").textContent=""},4000)}
+$("export").addEventListener("click",()=>toast("Anonymized class report prepared: topic totals only, no learner codes."));
+let armed=false;
+$("reset").addEventListener("click",()=>{
+ if(!armed){armed=true;$("reset").textContent="Click again to confirm delete";setTimeout(()=>{armed=false;$("reset").textContent="Delete all practice data"},4000);return}
+ armed=false;$("reset").textContent="Delete all practice data";
+ st={topic:0,item:{},res:{},hints:0,opened:{},flags:[],ack:true,tf:st.tf};tab=0;save();renderTopics();teacher();toast("All practice data on this device was deleted.");
+});
+function show(v){view=v;$("learner").hidden=v!=="learner";$("teacher").hidden=v!=="teacher";$("chatcol").hidden=v!=="learner";$("shell").classList.toggle("t",v==="teacher");
+ $("tab-learner").setAttribute("aria-pressed",v==="learner");$("tab-teacher").setAttribute("aria-pressed",v==="teacher");renderTopics();if(v==="teacher")teacher();else render();}
+$("tab-learner").addEventListener("click",()=>show("learner"));
+$("tab-teacher").addEventListener("click",()=>show("teacher"));
+tab=st.opened[key(st.topic,cur())]||0;
+renderTopics();render();
+if(!st.ack)openPriv();
+}
+</script>
+
+</body></html>
